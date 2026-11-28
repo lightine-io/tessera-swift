@@ -45,7 +45,7 @@ internal struct SavedImageNotAcceptedScreen: View {
         VStack(alignment: .leading, spacing: 16) {
             Text(notAcceptedTitle(read, bundle: stringsBundle))
                 .font(.title2.weight(.semibold))
-                .accessibilityAddTraits(.isHeader)
+                .scannerScreenTitle()
             Text(notAcceptedBody(acceptedDocumentTypes, bundle: stringsBundle))
                 .font(.body)
 

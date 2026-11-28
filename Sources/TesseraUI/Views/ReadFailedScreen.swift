@@ -30,7 +30,7 @@ internal struct ReadFailedScreen: View {
                 .font(.title2.weight(.semibold))
                 // A decode-landing too (OCR text that didn't parse) — announced on arrival so the outcome
                 // ("Couldn't read this MRZ") reaches a screen-reader user, who needs to know to retry.
-                .accessibilityAddTraits(.isHeader)
+                .scannerScreenTitle()
 
             Text(TesseraStrings.string("tessera_scanner_read_failed_body", bundle: stringsBundle))
                 .font(.body)

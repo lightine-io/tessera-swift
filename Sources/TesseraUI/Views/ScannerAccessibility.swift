@@ -140,13 +140,86 @@ extension View {
     }
 }
 
-/// Tells VoiceOver a new screen arrived (TES-298): it moves to the new content and, when `title` is given,
-/// speaks it. The scanner swaps screens inside one presented view, so the system sends no such signal itself.
-/// The post is deferred one turn so the new screen is in the accessibility tree when VoiceOver looks.
+// MARK: - Screen change (TES-298, TES-375)
+//
+// The scanner swaps screens inside one presented view, so the system sends VoiceOver no signal itself. Each
+// arrival uses one documented mechanism:
+// - a screen with a title: VoiceOver focus moves to the title (`accessibilityFocused`, iOS 15), so VoiceOver
+//   reads it. The title carries the header trait.
+// - the live camera, which has no title: a `.screenChanged` notification with no argument, so VoiceOver moves to
+//   the first element of the new screen.
+
+/// The root view's note that a screen with a title just arrived. The title of that screen takes it, once, and
+/// moves VoiceOver focus to itself. A title that appears later on the same screen finds nothing to take.
 @MainActor
-func postScreenChanged(title: String?) {
+final class ScreenTitleFocusRequest {
+    private var pending = false
+
+    /// Called by the root view for every screen change (``screenChange(from:to:)``).
+    func screenArrived(_ change: ScreenChange) {
+        pending = change.focusesTitle
+    }
+
+    /// True once per arrival of a screen with a title.
+    func take() -> Bool {
+        defer { pending = false }
+        return pending
+    }
+}
+
+private struct ScreenTitleFocusRequestKey: EnvironmentKey {
+    static let defaultValue: ScreenTitleFocusRequest? = nil
+}
+
+private struct ScreenArrivalKey: EnvironmentKey {
+    static let defaultValue = 0
+}
+
+extension EnvironmentValues {
+    /// The scanner's focus request, set by the root view. `nil` outside a scanner (a preview of one screen).
+    var scannerTitleFocusRequest: ScreenTitleFocusRequest? {
+        get { self[ScreenTitleFocusRequestKey.self] }
+        set { self[ScreenTitleFocusRequestKey.self] = newValue }
+    }
+
+    /// Counts screen changes. A title watches it so it also sees a change that happens after it appeared.
+    var scannerScreenArrival: Int {
+        get { self[ScreenArrivalKey.self] }
+        set { self[ScreenArrivalKey.self] = newValue }
+    }
+}
+
+private struct ScreenTitleModifier: ViewModifier {
+    @AccessibilityFocusState private var focused: Bool
+    @Environment(\.scannerTitleFocusRequest) private var request
+    @Environment(\.scannerScreenArrival) private var arrival
+
+    func body(content: Content) -> some View {
+        content
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityFocused($focused)
+            // Runs when the title appears and again when the arrival count changes, so it does not matter
+            // whether the root view notes the arrival before or after this title appears.
+            .task(id: arrival) {
+                if request?.take() == true { focused = true }
+            }
+    }
+}
+
+extension View {
+    /// Marks the title of a full scanner screen: a header that VoiceOver moves to when the screen arrives.
+    /// A heading inside a screen (the expanded review, the camera start-up text) keeps the plain header trait.
+    func scannerScreenTitle() -> some View {
+        modifier(ScreenTitleModifier())
+    }
+}
+
+/// Tells VoiceOver a screen without a title arrived (the live camera): it moves to the new screen's first
+/// element. The post is deferred one turn so the new screen is in the accessibility tree when VoiceOver looks.
+@MainActor
+func postScreenChanged() {
     DispatchQueue.main.async {
         // The UIKit call, not `AccessibilityNotification` (iOS 17): the package runs on iOS 15.
-        UIAccessibility.post(notification: .screenChanged, argument: title)
+        UIAccessibility.post(notification: .screenChanged, argument: nil)
     }
 }

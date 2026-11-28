@@ -3,11 +3,12 @@ import Testing
 import Tessera
 @testable import TesseraUI
 
-/// TES-298: VoiceOver is told when the scanner switches to a new screen.
+/// TES-298, TES-375: VoiceOver follows the scanner to a new screen.
 ///
-/// The notification itself is posted by the root view, and a package test cannot read what VoiceOver does with
-/// it (the same limit as ``ScannerAccessibilityLabelTests``). These tests check the decision: which state
-/// changes are a new screen, and which title each new screen speaks.
+/// On a screen with a title, VoiceOver focus moves to the title, so VoiceOver reads it. On the live camera,
+/// which has no title, a screen-changed notification moves VoiceOver to the first element. A package test cannot
+/// read what VoiceOver does (the same limit as ``ScannerAccessibilityLabelTests``). These tests check the
+/// decision: which state changes are a new screen, which title receives focus, and that focus moves once.
 struct ScannerScreenChangeTests {
     private static var decoded: MrzScanResultDecoded { assembleManualDecoded(text: "not an mrz at all") }
     private static var camera: ScannerState { ScannerState.scanning(struggling: false, gathering: false) }
@@ -15,7 +16,7 @@ struct ScannerScreenChangeTests {
     private static var readFailed: ScannerState { ScannerState.readFailed(capturedText: RecognizedText(lines: [])) }
     private static var manual: ScannerState { ScannerState.manualRaw(text: "", parseFailed: false) }
 
-    /// The English title each screen speaks on arrival (nil: the live camera has none).
+    /// The English title that receives VoiceOver focus on arrival (nil: the live camera has none).
     private static var expectedTitle: [(ScannerState, String?)] { [
         (camera, nil),
         (.permissionNeeded, "Camera permission needed"),
@@ -38,6 +39,34 @@ struct ScannerScreenChangeTests {
             let spoken = change.titleKey.map { TesseraStrings.string($0, bundle: nil) }
             #expect(spoken == expected, "\(state)")
         }
+    }
+
+    @Test func onlyTheLiveCameraArrivesWithoutATitleToFocus() throws {
+        for (state, expected) in Self.expectedTitle {
+            let from = screen(of: state) == .manualEntry ? Self.camera : Self.manual
+            let change = try #require(screenChange(from: from, to: state), "\(state)")
+            #expect(change.focusesTitle == (expected != nil), "\(state)")
+        }
+        let toCamera = try #require(screenChange(from: Self.manual, to: Self.camera))
+        #expect(!toCamera.focusesTitle)
+    }
+
+    @MainActor @Test func aTitleTakesTheFocusRequestOncePerArrival() throws {
+        let request = ScreenTitleFocusRequest()
+        #expect(!request.take()) // Nothing arrived yet: the first screen is the system's to announce.
+
+        request.screenArrived(try #require(screenChange(from: Self.camera, to: Self.review)))
+        #expect(request.take())
+        // A heading that appears later on the same screen (collapsing the expanded review) moves nothing.
+        #expect(!request.take())
+    }
+
+    @MainActor @Test func arrivingAtTheCameraLeavesNoFocusRequestBehind() throws {
+        let request = ScreenTitleFocusRequest()
+        request.screenArrived(try #require(screenChange(from: Self.camera, to: Self.review)))
+        // The review title never took it (the user left at once); the camera has no title.
+        request.screenArrived(try #require(screenChange(from: Self.review, to: Self.camera)))
+        #expect(!request.take()) // The not-accepted overlay's title on the camera must not grab focus.
     }
 
     @Test func everyScreenTitleKeyExistsInTheCatalog() {

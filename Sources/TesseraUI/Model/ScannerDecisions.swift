@@ -430,12 +430,15 @@ func screen(of state: ScannerState) -> ScannerScreen {
     }
 }
 
-/// What VoiceOver should be told when the scanner switches from `old` to `new`: `nil` when it stays on the same
-/// screen, otherwise a screen-changed notification (the SwiftUI / UIKit "a new screen arrived" signal that moves
-/// VoiceOver to the new content) carrying the catalog key of the screen's title to speak, or no key for the live
-/// camera, which has no title. The Android mirror is the live region on each screen's title.
+/// What happens for VoiceOver when the scanner switches from `old` to `new`: `nil` when it stays on the same
+/// screen. Otherwise, for a screen with a title, VoiceOver focus moves to the title and VoiceOver reads it
+/// (`titleKey` is the title's catalog key); for the live camera, which has no title, a screen-changed
+/// notification moves VoiceOver to the first element. The Android mirror is the live region on each title.
 struct ScreenChange: Equatable {
     let titleKey: String?
+
+    /// True when the new screen has a title to move VoiceOver focus to.
+    var focusesTitle: Bool { titleKey != nil }
 }
 
 func screenChange(from old: ScannerState, to new: ScannerState) -> ScreenChange? {

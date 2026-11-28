@@ -96,7 +96,7 @@ internal struct ReviewScreen: View {
                 .font(.title2.weight(.semibold))
                 // The review screen is the decode-landing: it appears the moment an MRZ is read. Announced on
                 // arrival so a screen-reader user hears the outcome ("MRZ read").
-                .accessibilityAddTraits(.isHeader)
+                .scannerScreenTitle()
         } scrolling: {
             // The summary + observations + disclosure scroll; the two action buttons stay pinned below so they
             // are always reachable however long the observation list grows. In compact height (iPhone
