@@ -28,6 +28,7 @@ struct ScannerScreenChangeTests {
         (.awaitingSavedImagePick, "Choose a photo of your document"),
         (.savedImageAnalyzing, "Analyzing photo…"),
         (.savedImageEmpty, "No MRZ found in this photo"),
+        (.savedImageNotAccepted(read: .ofCategory(.passport)), "This looks like a passport"),
         (manual, "Enter the MRZ manually"),
     ] }
 
