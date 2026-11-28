@@ -41,6 +41,7 @@ Principles, process, and documentation rules live in the main repository's `CLAU
   strings) needs a line under `[Unreleased]` there, in a main-repository PR; name that PR
   in this one. A PR that ships nothing says "no changelog" and why in its body. The main
   repository's release gate checks every PR merged here against that rule.
+- `ci.yml` runs the no-network and no-logging check from the main repository at a fixed commit (`TESSERA_SCRIPTS_REF` at the top of the workflow), so a change to that script there cannot turn this repository red. To move the pin, set it to the new commit and see the check pass in the same pull request.
 - Screenshots: the hook blocks capture commands in Bash; read the simulator as text.
 - Handoffs follow the main repository's template and live in this checkout's
   gitignored `.handoffs/`.

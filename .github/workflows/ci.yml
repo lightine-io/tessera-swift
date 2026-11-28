@@ -18,6 +18,13 @@ on:
 permissions:
   contents: read
 
+env:
+  # The commit of lightine-io/tessera whose scripts/ folder this workflow runs (the no-network and
+  # no-logging check). It is pinned so that a change to the script in the other repository cannot turn
+  # this repository red; moving the pin is a deliberate act. To move it: set it to the new commit and
+  # see the check pass in the same pull request.
+  TESSERA_SCRIPTS_REF: ec6ae1b0b1fd0d64b39ba2a2d04629da52f4c7d1
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -25,6 +32,7 @@ concurrency:
 jobs:
   build-test-apiguard:
     runs-on: macos-26
+    timeout-minutes: 30
     env:
       # Xcode is pinned exactly, on the macos-26 image (which lists Xcode_26.4.1.app and an iOS 26.4
       # simulator runtime with iPhone 17; https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md).
@@ -49,6 +57,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: lightine-io/tessera
+          ref: ${{ env.TESSERA_SCRIPTS_REF }}
           path: .tessera-main
           sparse-checkout: scripts
           persist-credentials: false
