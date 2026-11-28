@@ -36,10 +36,10 @@ internal struct CameraInUseScreen: View {
             Spacer()
 
             VStack(spacing: 12) {
-                // Announced on arrival by the root view's screen-changed notification (TES-298).
+                // VoiceOver moves here when the screen arrives (TES-375).
                 Text(TesseraStrings.string("tessera_scanner_camera_in_use_title", bundle: stringsBundle))
                     .font(.title2)
-                    .accessibilityAddTraits(.isHeader)
+                    .scannerScreenTitle()
                     .multilineTextAlignment(.center)
                 Text(TesseraStrings.string("tessera_scanner_camera_in_use_body", bundle: stringsBundle))
                     .font(.callout)
@@ -83,7 +83,7 @@ internal struct CameraUnavailableScreen: View {
             VStack(spacing: 12) {
                 Text(TesseraStrings.string("tessera_scanner_camera_unavailable_title", bundle: stringsBundle))
                     .font(.title2)
-                    .accessibilityAddTraits(.isHeader)
+                    .scannerScreenTitle()
                     .multilineTextAlignment(.center)
                 Text(TesseraStrings.string("tessera_scanner_camera_unavailable_body", bundle: stringsBundle))
                     .font(.callout)

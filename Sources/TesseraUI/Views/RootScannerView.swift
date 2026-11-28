@@ -9,6 +9,8 @@ import SwiftUI
 struct RootScannerView: View {
     @StateObject private var model: ScannerModel
     @Environment(\.scenePhase) private var scenePhase
+    @State private var titleFocusRequest = ScreenTitleFocusRequest()
+    @State private var screenArrival = 0
 
     // The configuration is fixed per presentation (TES-155): SwiftUI keeps the first model for as long as this
     // view keeps its identity and ignores the `config` of a later init, so every read below goes through the
@@ -52,14 +54,16 @@ struct RootScannerView: View {
             isPresented: $model.photoPickerPresented,
             onPick: { model.handlePickedImage(load: $0) }
         )
-        // VoiceOver: a new screen is announced when it arrives (TES-298). Keyed on the screen, so an overlay or a
-        // toggle on the same screen (struggling hint, expanded review) does not re-announce.
+        // VoiceOver: a new screen is announced when it arrives (TES-298, TES-375). Keyed on the screen, so an
+        // overlay or a toggle on the same screen (struggling hint, expanded review) does not re-announce.
         .compatOnChange(of: screen(of: model.state)) { _ in
-            let title = screenTitleKey(for: model.state).map {
-                TesseraStrings.string($0, bundle: config.stringsBundle)
-            }
-            postScreenChanged(title: title)
+            let change = ScreenChange(titleKey: screenTitleKey(for: model.state))
+            titleFocusRequest.screenArrived(change)
+            screenArrival += 1
+            if !change.focusesTitle { postScreenChanged() }
         }
+        .environment(\.scannerTitleFocusRequest, titleFocusRequest)
+        .environment(\.scannerScreenArrival, screenArrival)
         .compatOnChange(of: scenePhase) { phase in
             // Forwards to the session-level scan deadline (TES-124/126) — it advances only while `.active`,
             // pausing on background/inactive and resuming from the accumulated elapsed time, never restarting.
