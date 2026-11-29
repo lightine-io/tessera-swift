@@ -1,5 +1,9 @@
 # tessera-swift
 
+[![Swift package](https://img.shields.io/github/v/tag/lightine-io/tessera-swift?label=Swift%20package&sort=semver)](https://github.com/lightine-io/tessera-swift/tags)
+[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![Main](https://img.shields.io/github/actions/workflow/status/lightine-io/tessera-swift/ci.yml?branch=main&label=main)](https://github.com/lightine-io/tessera-swift/actions/workflows/ci.yml?query=branch%3Amain)
+
 This repository is the Swift package for Tessera, the open-source SDK that reads, validates, and generates MRZ data. An MRZ (machine-readable zone) is the block of text lines printed at the bottom of a passport or ID card page. The package vends two products: `Tessera`, everything headless (the Kotlin core with the headless readers, and the Swift layer for reading a chip), and `TesseraUI`, the SwiftUI scanner screen. A third, `TesseraLogging`, is an opt-in log helper for debugging. The current release is 1.1.0. The Kotlin source and the releases live in the [main repository](https://github.com/lightine-io/tessera). The SDK reports what it read, and your app decides what to do with it.
 
 ## Install
