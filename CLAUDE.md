@@ -30,8 +30,8 @@ Principles, process, and documentation rules live in the main repository's `CLAU
   the local framework until a release carries the Kotlin API it needs).
 - Merge rules differ from the main repository: merge commits, squash, and rebase are
   all allowed (the release workflow merges its pin PR with a merge commit); `main`
-  needs a PR and signed commits but no status check; branches are not deleted on merge
-  (delete yours by hand); nothing checks branch names.
+  needs a PR, signed commits and the `build-test-apiguard` check (the "Protect main" rule
+  set, TES-385); GitHub deletes a branch when its PR merges; nothing checks branch names.
 - Merge every release-bound PR before the main repository's tag. The release workflow tags
   this repository at the head of `main` and fails while any PR is open.
 - The release workflow writes the `binaryTarget` url and checksum in `Package.swift`.

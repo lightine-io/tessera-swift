@@ -3,8 +3,8 @@ name: CI
 # Builds, tests, and API-guards the TesseraUI SwiftUI product. String Catalogs and SwiftUI do not compile
 # under `swift build`, so everything runs through xcodebuild against an iOS Simulator (ADR-026 §4/§5).
 #
-# Not a required check in this repository: the "protect main" ruleset has no status-check rule. The
-# main repository's release workflow does wait for this check on the Package.swift pin PR (since
+# A required check: the "Protect main" rule set requires it before a merge (TES-385). The
+# main repository's release workflow also waits for this check on the Package.swift pin PR (since
 # lightine-io/tessera#286; see its .claude/skills/release-gate/SKILL.md, gates 9 and 10).
 #
 # Every action is pinned to a full commit SHA with a version comment, as in the main repository.
