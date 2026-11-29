@@ -1,0 +1,13 @@
+# Issues for the whole SDK, the Swift package included, live in the main repository, so the
+# Kotlin core and the Swift layer share one place to report and follow a problem.
+blank_issues_enabled: false
+contact_links:
+  - name: Report a bug or ask for a feature
+    url: https://github.com/lightine-io/tessera/issues/new/choose
+    about: All issues for Tessera, the Swift package included, are tracked in the main repository.
+  - name: Report a security vulnerability
+    url: https://github.com/lightine-io/tessera/security/advisories/new
+    about: Use a private security advisory, never a public issue.
+  - name: Ask a question / read the docs
+    url: https://lightine.youtrack.cloud/articles/TES-A-16
+    about: Check the tutorials and how-to pages first.
