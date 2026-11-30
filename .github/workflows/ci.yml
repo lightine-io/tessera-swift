@@ -1,4 +1,5 @@
 name: CI
+run-name: "CI · ${{ github.event_name == 'pull_request' && format('#{0}', github.event.pull_request.number) || format('push to {0}', github.ref_name) }}"
 
 # Builds, tests, and API-guards the TesseraUI SwiftUI product. String Catalogs and SwiftUI do not compile
 # under `swift build`, so everything runs through xcodebuild against an iOS Simulator (ADR-026 §4/§5).

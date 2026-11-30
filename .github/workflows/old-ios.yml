@@ -1,4 +1,5 @@
 name: old-ios
+run-name: "old-ios · ${{ github.event_name == 'schedule' && 'weekly run' || format('manual run of {0}', inputs.tessera_ref) }}"
 
 # Runs the package's tests on real iOS 15, 16, 17 and 18 simulators, plus a control leg on the image's own
 # iOS (TES-343: the minimum went from iOS 18 to iOS 15). No old simulator runs on the maintainer's Mac
