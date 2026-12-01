@@ -33,12 +33,7 @@ final class FirstReader: ObservableObject {
     }
 
     private func startScanner() {
-        let scanner = AVCaptureMrzScanner(
-            recognizer: VisionMrzTextRecognizer(),
-            mode: ParsingMode.lenient,
-            telemetry: NoOpTelemetrySink(),
-            cameraPosition: 1 // AVCaptureDevicePositionBack
-        )
+        let scanner = AVCaptureMrzScanner(mode: .lenient)
         self.scanner = scanner
         let collector = ResultCollector { [weak self] result in
             Task { @MainActor in self?.handle(result) }   // hop to the main actor

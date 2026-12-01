@@ -10,12 +10,7 @@ import TesseraUI
 
 // region TES-A-153 block 3
 func makeScanner() -> AVCaptureMrzScanner {
-    AVCaptureMrzScanner(
-        recognizer: VisionMrzTextRecognizer(),
-        mode: ParsingMode.lenient,
-        telemetry: TelemetrySinkRegistry.shared.current,
-        cameraPosition: 1 // AVCaptureDevicePositionBack
-    )
+    AVCaptureMrzScanner(mode: .lenient)
 }
 // endregion
 

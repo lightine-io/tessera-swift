@@ -15,12 +15,7 @@ func startEventLog() {
 
 // region TES-A-174 block 4
 func makeLoggedScanner() -> AVCaptureMrzScanner {
-    AVCaptureMrzScanner(
-        recognizer: VisionMrzTextRecognizer(),
-        mode: ParsingMode.lenient,
-        telemetry: TelemetrySinkRegistry.shared.current,
-        cameraPosition: 1 // AVCaptureDevicePositionBack
-    )
+    AVCaptureMrzScanner(mode: .lenient)
 }
 // endregion
 
