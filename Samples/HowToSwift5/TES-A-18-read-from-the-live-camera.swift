@@ -43,12 +43,7 @@ extension CameraReader {
 // region TES-A-18 block 5
 extension CameraReader {
     func startScanner() {
-        let scanner = AVCaptureMrzScanner(
-            recognizer: VisionMrzTextRecognizer(),
-            mode: ParsingMode.lenient,
-            telemetry: NoOpTelemetrySink(),
-            cameraPosition: 1 // AVCaptureDevicePositionBack
-        )
+        let scanner = AVCaptureMrzScanner(mode: .lenient)
         self.scanner = scanner
         let collector = ResultCollector { [weak self] result in
             Task { @MainActor in self?.handle(result) }   // hop to the main actor
@@ -87,11 +82,6 @@ extension CameraReader {
 
 // region TES-A-18 block 8
 func makeStrictScanner() -> AVCaptureMrzScanner {
-    AVCaptureMrzScanner(
-        recognizer: VisionMrzTextRecognizer(),
-        mode: ParsingMode.strict,
-        telemetry: TelemetrySinkRegistry.shared.current,
-        cameraPosition: 1
-    )
+    AVCaptureMrzScanner(mode: .strict)
 }
 // endregion

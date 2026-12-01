@@ -57,3 +57,8 @@ enum App070 {
         (result as? Tessera.ParseResult.Success)?.document
     }
 }
+
+/// The short scanner call must resolve with both modules imported (no ambiguity with TesseraUI).
+func makeShortScanners() -> [AVCaptureMrzScanner] {
+    [AVCaptureMrzScanner(), AVCaptureMrzScanner(mode: .lenient), AVCaptureMrzScanner(position: .front)]
+}
