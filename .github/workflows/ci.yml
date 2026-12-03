@@ -25,6 +25,11 @@ env:
   # this repository red; moving the pin is a deliberate act. To move it: set it to the new commit and
   # see the check pass in the same pull request.
   TESSERA_SCRIPTS_REF: ec6ae1b0b1fd0d64b39ba2a2d04629da52f4c7d1
+  # Which TesseraCore framework the build uses (TES-422). Empty: the released one that Package.swift
+  # pins, as an app gets it. A commit of lightine-io/tessera: CI builds the framework from that commit
+  # first and builds against it (TESSERA_LOCAL_XCFRAMEWORK), for a change that needs Kotlin API not
+  # released yet. A release pin pull request fails while it is set: empty it before the release.
+  TESSERA_FRAMEWORK_REF: ""
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -33,7 +38,9 @@ concurrency:
 jobs:
   build-test-apiguard:
     runs-on: macos-26
-    timeout-minutes: 30
+    # 30 minutes for the usual run; building the framework from the main repository (TESSERA_FRAMEWORK_REF)
+    # adds about 15.
+    timeout-minutes: 50
     env:
       # Xcode is pinned exactly, on the macos-26 image (which lists Xcode_26.4.1.app and an iOS 26.4
       # simulator runtime with iPhone 17; https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md).
@@ -84,6 +91,64 @@ jobs:
           # (no runtime download, no other device).
           # simctl names the runtime "iOS 26.4" while devices report OS 26.4.1, so search by major.minor.
           xcrun simctl list devices available "iOS ${SIMULATOR_OS%.*}" | grep -F "${SIMULATOR} ("
+
+      # TES-422: build against a framework from a main-repository commit when TESSERA_FRAMEWORK_REF is set.
+      # These steps come after the scans above, so the fetched tree is never scanned as this repository.
+      - name: A release pin keeps no framework commit
+        if: startsWith(github.head_ref, 'release/') && env.TESSERA_FRAMEWORK_REF != ''
+        run: |
+          echo "::error::TESSERA_FRAMEWORK_REF is set on a release pin pull request. Empty it, so this check proves the released framework."
+          exit 1
+
+      - name: Fetch the main repository at the framework commit
+        if: env.TESSERA_FRAMEWORK_REF != ''
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lightine-io/tessera
+          ref: ${{ env.TESSERA_FRAMEWORK_REF }}
+          path: .tessera-framework
+          persist-credentials: false
+
+      # The same versions as the main repository's .github/actions/setup-build, with paths into
+      # .tessera-framework (that action expects the main repository at the workspace root).
+      - name: Set up JDK 21
+        if: env.TESSERA_FRAMEWORK_REF != ''
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Restore the Kotlin/Native toolchain cache
+        if: env.TESSERA_FRAMEWORK_REF != ''
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ hashFiles('.tessera-framework/gradle/libs.versions.toml') }}
+          restore-keys: konan-${{ runner.os }}-
+
+      - name: Restore the OpenSSL build cache
+        if: env.TESSERA_FRAMEWORK_REF != ''
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .tessera-framework/emrtd-core/build/openssl
+          key: openssl-${{ runner.os }}-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('.tessera-framework/scripts/build-openssl-ios.sh') }}
+
+      - name: Set up Gradle
+        if: env.TESSERA_FRAMEWORK_REF != ''
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      - name: Build the framework from the main repository
+        if: env.TESSERA_FRAMEWORK_REF != ''
+        working-directory: .tessera-framework
+        run: |
+          bash scripts/ci/gradle-network-retry.sh :mrz-camera-ios:assembleTesseraCoreReleaseXCFramework
+          mkdir -p ../.local-xcframework
+          rm -rf ../.local-xcframework/TesseraCore.xcframework
+          cp -R mrz-camera-ios/build/XCFrameworks/release/TesseraCore.xcframework ../.local-xcframework/
+          echo "TESSERA_LOCAL_XCFRAMEWORK=1" >> "$GITHUB_ENV"
+          echo "Built TesseraCore from lightine-io/tessera@${TESSERA_FRAMEWORK_REF}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Resolve package dependencies
         run: xcodebuild -resolvePackageDependencies -scheme TesseraUI
