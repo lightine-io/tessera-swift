@@ -29,7 +29,7 @@ env:
   # pins, as an app gets it. A commit of lightine-io/tessera: CI builds the framework from that commit
   # first and builds against it (TESSERA_LOCAL_XCFRAMEWORK), for a change that needs Kotlin API not
   # released yet. A release pin pull request fails while it is set: empty it before the release.
-  TESSERA_FRAMEWORK_REF: ""
+  TESSERA_FRAMEWORK_REF: 31f014e225caceb3f570533b137fde6d3d2844ee
 
 concurrency:
   group: ci-${{ github.ref }}
