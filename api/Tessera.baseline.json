@@ -11181,6 +11181,1188 @@
    {
     "children": [
      {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "MrzCameraReadSnapshot",
+            "printedName": "Tessera.MrzCameraReadSnapshot",
+            "usr": "s:7Tessera21MrzCameraReadSnapshotV"
+           }
+          ],
+          "kind": "TypeNominal",
+          "name": "AsyncStream",
+          "printedName": "_Concurrency.AsyncStream<Tessera.MrzCameraReadSnapshot>",
+          "usr": "s:ScS"
+         }
+        ],
+        "declAttributes": [
+         "Final",
+         "Transparent"
+        ],
+        "declKind": "Accessor",
+        "implicit": true,
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera16MrzCameraReadingC7updatesScSyAA0bC12ReadSnapshotVGvg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera16MrzCameraReadingC7updatesScSyAA0bC12ReadSnapshotVGvg"
+       }
+      ],
+      "children": [
+       {
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "MrzCameraReadSnapshot",
+          "printedName": "Tessera.MrzCameraReadSnapshot",
+          "usr": "s:7Tessera21MrzCameraReadSnapshotV"
+         }
+        ],
+        "kind": "TypeNominal",
+        "name": "AsyncStream",
+        "printedName": "_Concurrency.AsyncStream<Tessera.MrzCameraReadSnapshot>",
+        "usr": "s:ScS"
+       }
+      ],
+      "declAttributes": [
+       "Final",
+       "HasStorage"
+      ],
+      "declKind": "Var",
+      "hasStorage": true,
+      "isLet": true,
+      "kind": "Var",
+      "mangledName": "$s7Tessera16MrzCameraReadingC7updatesScSyAA0bC12ReadSnapshotVGvp",
+      "moduleName": "Tessera",
+      "name": "updates",
+      "printedName": "updates",
+      "usr": "s:7Tessera16MrzCameraReadingC7updatesScSyAA0bC12ReadSnapshotVGvp"
+     },
+     {
+      "children": [
+       {
+        "kind": "TypeNominal",
+        "name": "MrzCameraReading",
+        "printedName": "Tessera.MrzCameraReading",
+        "usr": "s:7Tessera16MrzCameraReadingC"
+       },
+       {
+        "kind": "TypeNominal",
+        "name": "MrzCameraScanner",
+        "printedName": "any TesseraCore.MrzCameraScanner",
+        "usr": "c:objc(pl)TesseraMrzCameraScanner"
+       },
+       {
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "MrzCameraReadSettings",
+          "printedName": "TesseraCore.MrzCameraReadSettings",
+          "usr": "c:objc(cs)TesseraMrzCameraReadSettings"
+         }
+        ],
+        "hasDefaultArg": true,
+        "kind": "TypeNominal",
+        "name": "Optional",
+        "printedName": "TesseraCore.MrzCameraReadSettings?",
+        "usr": "s:Sq"
+       }
+      ],
+      "declAttributes": [
+       "Custom",
+       "Final"
+      ],
+      "declKind": "Func",
+      "funcSelfKind": "NonMutating",
+      "kind": "Function",
+      "mangledName": "$s7Tessera16MrzCameraReadingC5start7scanner8settingsACSo0abC7Scanner_p_So0abC12ReadSettingsCSgtFZ",
+      "moduleName": "Tessera",
+      "name": "start",
+      "printedName": "start(scanner:settings:)",
+      "static": true,
+      "usr": "s:7Tessera16MrzCameraReadingC5start7scanner8settingsACSo0abC7Scanner_p_So0abC12ReadSettingsCSgtFZ"
+     },
+     {
+      "children": [
+       {
+        "kind": "TypeNominal",
+        "name": "MrzCameraReading",
+        "printedName": "Tessera.MrzCameraReading",
+        "usr": "s:7Tessera16MrzCameraReadingC"
+       },
+       {
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "MrzCameraReadSettings",
+          "printedName": "TesseraCore.MrzCameraReadSettings",
+          "usr": "c:objc(cs)TesseraMrzCameraReadSettings"
+         }
+        ],
+        "hasDefaultArg": true,
+        "kind": "TypeNominal",
+        "name": "Optional",
+        "printedName": "TesseraCore.MrzCameraReadSettings?",
+        "usr": "s:Sq"
+       }
+      ],
+      "declAttributes": [
+       "Custom",
+       "Final"
+      ],
+      "declKind": "Func",
+      "funcSelfKind": "NonMutating",
+      "kind": "Function",
+      "mangledName": "$s7Tessera16MrzCameraReadingC5start8settingsACSo0abC12ReadSettingsCSg_tFZ",
+      "moduleName": "Tessera",
+      "name": "start",
+      "printedName": "start(settings:)",
+      "static": true,
+      "usr": "s:7Tessera16MrzCameraReadingC5start8settingsACSo0abC12ReadSettingsCSg_tFZ"
+     },
+     {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "AVCaptureMrzScanner",
+            "printedName": "TesseraCore.AVCaptureMrzScanner",
+            "usr": "c:objc(cs)TesseraAVCaptureMrzScanner"
+           }
+          ],
+          "kind": "TypeNominal",
+          "name": "Optional",
+          "printedName": "TesseraCore.AVCaptureMrzScanner?",
+          "usr": "s:Sq"
+         }
+        ],
+        "declAttributes": [
+         "Final"
+        ],
+        "declKind": "Accessor",
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera16MrzCameraReadingC7scannerSo0a9AVCaptureB7ScannerCSgvg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera16MrzCameraReadingC7scannerSo0a9AVCaptureB7ScannerCSgvg"
+       }
+      ],
+      "children": [
+       {
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "AVCaptureMrzScanner",
+          "printedName": "TesseraCore.AVCaptureMrzScanner",
+          "usr": "c:objc(cs)TesseraAVCaptureMrzScanner"
+         }
+        ],
+        "kind": "TypeNominal",
+        "name": "Optional",
+        "printedName": "TesseraCore.AVCaptureMrzScanner?",
+        "usr": "s:Sq"
+       }
+      ],
+      "declAttributes": [
+       "Custom",
+       "Final"
+      ],
+      "declKind": "Var",
+      "kind": "Var",
+      "mangledName": "$s7Tessera16MrzCameraReadingC7scannerSo0a9AVCaptureB7ScannerCSgvp",
+      "moduleName": "Tessera",
+      "name": "scanner",
+      "printedName": "scanner",
+      "usr": "s:7Tessera16MrzCameraReadingC7scannerSo0a9AVCaptureB7ScannerCSgvp"
+     },
+     {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "Bool",
+          "printedName": "Swift.Bool",
+          "usr": "s:Sb"
+         }
+        ],
+        "declAttributes": [
+         "Final"
+        ],
+        "declKind": "Accessor",
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera16MrzCameraReadingC7isEndedSbvg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera16MrzCameraReadingC7isEndedSbvg"
+       }
+      ],
+      "children": [
+       {
+        "kind": "TypeNominal",
+        "name": "Bool",
+        "printedName": "Swift.Bool",
+        "usr": "s:Sb"
+       }
+      ],
+      "declAttributes": [
+       "Final"
+      ],
+      "declKind": "Var",
+      "kind": "Var",
+      "mangledName": "$s7Tessera16MrzCameraReadingC7isEndedSbvp",
+      "moduleName": "Tessera",
+      "name": "isEnded",
+      "printedName": "isEnded",
+      "usr": "s:7Tessera16MrzCameraReadingC7isEndedSbvp"
+     },
+     {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "MrzCameraReadFinish",
+          "printedName": "Tessera.MrzCameraReadFinish",
+          "usr": "s:7Tessera19MrzCameraReadFinishO"
+         }
+        ],
+        "declAttributes": [
+         "Final"
+        ],
+        "declKind": "Accessor",
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera16MrzCameraReadingC6endingAA0bC10ReadFinishOvg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera16MrzCameraReadingC6endingAA0bC10ReadFinishOvg"
+       }
+      ],
+      "children": [
+       {
+        "kind": "TypeNominal",
+        "name": "MrzCameraReadFinish",
+        "printedName": "Tessera.MrzCameraReadFinish",
+        "usr": "s:7Tessera19MrzCameraReadFinishO"
+       }
+      ],
+      "declAttributes": [
+       "Final"
+      ],
+      "declKind": "Var",
+      "kind": "Var",
+      "mangledName": "$s7Tessera16MrzCameraReadingC6endingAA0bC10ReadFinishOvp",
+      "moduleName": "Tessera",
+      "name": "ending",
+      "printedName": "ending",
+      "usr": "s:7Tessera16MrzCameraReadingC6endingAA0bC10ReadFinishOvp"
+     },
+     {
+      "children": [
+       {
+        "kind": "TypeNominal",
+        "name": "MrzCameraReadFinish",
+        "printedName": "Tessera.MrzCameraReadFinish",
+        "usr": "s:7Tessera19MrzCameraReadFinishO"
+       }
+      ],
+      "declAttributes": [
+       "Final"
+      ],
+      "declKind": "Func",
+      "funcSelfKind": "NonMutating",
+      "kind": "Function",
+      "mangledName": "$s7Tessera16MrzCameraReadingC6resultAA0bC10ReadFinishOyYaF",
+      "moduleName": "Tessera",
+      "name": "result",
+      "printedName": "result()",
+      "usr": "s:7Tessera16MrzCameraReadingC6resultAA0bC10ReadFinishOyYaF"
+     },
+     {
+      "children": [
+       {
+        "kind": "TypeNominal",
+        "name": "Void",
+        "printedName": "()"
+       }
+      ],
+      "declAttributes": [
+       "Final"
+      ],
+      "declKind": "Func",
+      "funcSelfKind": "NonMutating",
+      "kind": "Function",
+      "mangledName": "$s7Tessera16MrzCameraReadingC6cancelyyF",
+      "moduleName": "Tessera",
+      "name": "cancel",
+      "printedName": "cancel()",
+      "usr": "s:7Tessera16MrzCameraReadingC6cancelyyF"
+     }
+    ],
+    "conformances": [
+     {
+      "kind": "Conformance",
+      "mangledName": "$ss16SendableMetatypeP",
+      "name": "SendableMetatype",
+      "printedName": "SendableMetatype",
+      "usr": "s:s16SendableMetatypeP"
+     },
+     {
+      "kind": "Conformance",
+      "mangledName": "$ss8SendableP",
+      "name": "Sendable",
+      "printedName": "Sendable",
+      "usr": "s:s8SendableP"
+     }
+    ],
+    "declAttributes": [
+     "Final"
+    ],
+    "declKind": "Class",
+    "hasMissingDesignatedInitializers": true,
+    "kind": "TypeDecl",
+    "mangledName": "$s7Tessera16MrzCameraReadingC",
+    "moduleName": "Tessera",
+    "name": "MrzCameraReading",
+    "printedName": "MrzCameraReading",
+    "usr": "s:7Tessera16MrzCameraReadingC"
+   },
+   {
+    "children": [
+     {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "Int",
+          "printedName": "Swift.Int",
+          "usr": "s:Si"
+         }
+        ],
+        "declAttributes": [
+         "Transparent"
+        ],
+        "declKind": "Accessor",
+        "implicit": true,
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera21MrzCameraReadSnapshotV9agreementSivg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera21MrzCameraReadSnapshotV9agreementSivg"
+       }
+      ],
+      "children": [
+       {
+        "kind": "TypeNominal",
+        "name": "Int",
+        "printedName": "Swift.Int",
+        "usr": "s:Si"
+       }
+      ],
+      "declAttributes": [
+       "HasStorage"
+      ],
+      "declKind": "Var",
+      "hasStorage": true,
+      "isLet": true,
+      "kind": "Var",
+      "mangledName": "$s7Tessera21MrzCameraReadSnapshotV9agreementSivp",
+      "moduleName": "Tessera",
+      "name": "agreement",
+      "printedName": "agreement",
+      "usr": "s:7Tessera21MrzCameraReadSnapshotV9agreementSivp"
+     },
+     {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "Int",
+          "printedName": "Swift.Int",
+          "usr": "s:Si"
+         }
+        ],
+        "declAttributes": [
+         "Transparent"
+        ],
+        "declKind": "Accessor",
+        "implicit": true,
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera21MrzCameraReadSnapshotV9thresholdSivg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera21MrzCameraReadSnapshotV9thresholdSivg"
+       }
+      ],
+      "children": [
+       {
+        "kind": "TypeNominal",
+        "name": "Int",
+        "printedName": "Swift.Int",
+        "usr": "s:Si"
+       }
+      ],
+      "declAttributes": [
+       "HasStorage"
+      ],
+      "declKind": "Var",
+      "hasStorage": true,
+      "isLet": true,
+      "kind": "Var",
+      "mangledName": "$s7Tessera21MrzCameraReadSnapshotV9thresholdSivp",
+      "moduleName": "Tessera",
+      "name": "threshold",
+      "printedName": "threshold",
+      "usr": "s:7Tessera21MrzCameraReadSnapshotV9thresholdSivp"
+     },
+     {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "Int",
+          "printedName": "Swift.Int",
+          "usr": "s:Si"
+         }
+        ],
+        "declAttributes": [
+         "Transparent"
+        ],
+        "declKind": "Accessor",
+        "implicit": true,
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera21MrzCameraReadSnapshotV14framesAnalysedSivg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera21MrzCameraReadSnapshotV14framesAnalysedSivg"
+       }
+      ],
+      "children": [
+       {
+        "kind": "TypeNominal",
+        "name": "Int",
+        "printedName": "Swift.Int",
+        "usr": "s:Si"
+       }
+      ],
+      "declAttributes": [
+       "HasStorage"
+      ],
+      "declKind": "Var",
+      "hasStorage": true,
+      "isLet": true,
+      "kind": "Var",
+      "mangledName": "$s7Tessera21MrzCameraReadSnapshotV14framesAnalysedSivp",
+      "moduleName": "Tessera",
+      "name": "framesAnalysed",
+      "printedName": "framesAnalysed",
+      "usr": "s:7Tessera21MrzCameraReadSnapshotV14framesAnalysedSivp"
+     },
+     {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "ScanQuality",
+            "printedName": "TesseraCore.ScanQuality",
+            "usr": "c:objc(cs)TesseraScanQuality"
+           }
+          ],
+          "kind": "TypeNominal",
+          "name": "Optional",
+          "printedName": "TesseraCore.ScanQuality?",
+          "usr": "s:Sq"
+         }
+        ],
+        "declAttributes": [
+         "Transparent"
+        ],
+        "declKind": "Accessor",
+        "implicit": true,
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera21MrzCameraReadSnapshotV7qualitySo0A11ScanQualityCSgvg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera21MrzCameraReadSnapshotV7qualitySo0A11ScanQualityCSgvg"
+       }
+      ],
+      "children": [
+       {
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "ScanQuality",
+          "printedName": "TesseraCore.ScanQuality",
+          "usr": "c:objc(cs)TesseraScanQuality"
+         }
+        ],
+        "kind": "TypeNominal",
+        "name": "Optional",
+        "printedName": "TesseraCore.ScanQuality?",
+        "usr": "s:Sq"
+       }
+      ],
+      "declAttributes": [
+       "HasStorage"
+      ],
+      "declKind": "Var",
+      "hasStorage": true,
+      "isLet": true,
+      "kind": "Var",
+      "mangledName": "$s7Tessera21MrzCameraReadSnapshotV7qualitySo0A11ScanQualityCSgvp",
+      "moduleName": "Tessera",
+      "name": "quality",
+      "printedName": "quality",
+      "usr": "s:7Tessera21MrzCameraReadSnapshotV7qualitySo0A11ScanQualityCSgvp"
+     },
+     {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "CameraError",
+            "printedName": "any TesseraCore.CameraError",
+            "usr": "c:objc(pl)TesseraCameraError"
+           }
+          ],
+          "kind": "TypeNominal",
+          "name": "Optional",
+          "printedName": "(any TesseraCore.CameraError)?",
+          "usr": "s:Sq"
+         }
+        ],
+        "declAttributes": [
+         "Transparent"
+        ],
+        "declKind": "Accessor",
+        "implicit": true,
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera21MrzCameraReadSnapshotV5errorSo0aC5Error_pSgvg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera21MrzCameraReadSnapshotV5errorSo0aC5Error_pSgvg"
+       }
+      ],
+      "children": [
+       {
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "CameraError",
+          "printedName": "any TesseraCore.CameraError",
+          "usr": "c:objc(pl)TesseraCameraError"
+         }
+        ],
+        "kind": "TypeNominal",
+        "name": "Optional",
+        "printedName": "(any TesseraCore.CameraError)?",
+        "usr": "s:Sq"
+       }
+      ],
+      "declAttributes": [
+       "HasStorage"
+      ],
+      "declKind": "Var",
+      "hasStorage": true,
+      "isLet": true,
+      "kind": "Var",
+      "mangledName": "$s7Tessera21MrzCameraReadSnapshotV5errorSo0aC5Error_pSgvp",
+      "moduleName": "Tessera",
+      "name": "error",
+      "printedName": "error",
+      "usr": "s:7Tessera21MrzCameraReadSnapshotV5errorSo0aC5Error_pSgvp"
+     },
+     {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "NotAcceptedKind",
+            "printedName": "any TesseraCore.NotAcceptedKind",
+            "usr": "c:objc(pl)TesseraNotAcceptedKind"
+           }
+          ],
+          "kind": "TypeNominal",
+          "name": "Optional",
+          "printedName": "(any TesseraCore.NotAcceptedKind)?",
+          "usr": "s:Sq"
+         }
+        ],
+        "declAttributes": [
+         "Transparent"
+        ],
+        "declKind": "Accessor",
+        "implicit": true,
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera21MrzCameraReadSnapshotV11notAcceptedSo0a3NotG4Kind_pSgvg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera21MrzCameraReadSnapshotV11notAcceptedSo0a3NotG4Kind_pSgvg"
+       }
+      ],
+      "children": [
+       {
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "NotAcceptedKind",
+          "printedName": "any TesseraCore.NotAcceptedKind",
+          "usr": "c:objc(pl)TesseraNotAcceptedKind"
+         }
+        ],
+        "kind": "TypeNominal",
+        "name": "Optional",
+        "printedName": "(any TesseraCore.NotAcceptedKind)?",
+        "usr": "s:Sq"
+       }
+      ],
+      "declAttributes": [
+       "HasStorage"
+      ],
+      "declKind": "Var",
+      "hasStorage": true,
+      "isLet": true,
+      "kind": "Var",
+      "mangledName": "$s7Tessera21MrzCameraReadSnapshotV11notAcceptedSo0a3NotG4Kind_pSgvp",
+      "moduleName": "Tessera",
+      "name": "notAccepted",
+      "printedName": "notAccepted",
+      "usr": "s:7Tessera21MrzCameraReadSnapshotV11notAcceptedSo0a3NotG4Kind_pSgvp"
+     },
+     {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "String",
+          "printedName": "Swift.String",
+          "usr": "s:SS"
+         }
+        ],
+        "declKind": "Accessor",
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera21MrzCameraReadSnapshotV11descriptionSSvg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera21MrzCameraReadSnapshotV11descriptionSSvg"
+       }
+      ],
+      "children": [
+       {
+        "kind": "TypeNominal",
+        "name": "String",
+        "printedName": "Swift.String",
+        "usr": "s:SS"
+       }
+      ],
+      "declKind": "Var",
+      "kind": "Var",
+      "mangledName": "$s7Tessera21MrzCameraReadSnapshotV11descriptionSSvp",
+      "moduleName": "Tessera",
+      "name": "description",
+      "printedName": "description",
+      "usr": "s:7Tessera21MrzCameraReadSnapshotV11descriptionSSvp"
+     }
+    ],
+    "conformances": [
+     {
+      "kind": "Conformance",
+      "mangledName": "$ss16SendableMetatypeP",
+      "name": "SendableMetatype",
+      "printedName": "SendableMetatype",
+      "usr": "s:s16SendableMetatypeP"
+     },
+     {
+      "kind": "Conformance",
+      "mangledName": "$ss23CustomStringConvertibleP",
+      "name": "CustomStringConvertible",
+      "printedName": "CustomStringConvertible",
+      "usr": "s:s23CustomStringConvertibleP"
+     },
+     {
+      "kind": "Conformance",
+      "mangledName": "$ss8SendableP",
+      "name": "Sendable",
+      "printedName": "Sendable",
+      "usr": "s:s8SendableP"
+     }
+    ],
+    "declKind": "Struct",
+    "kind": "TypeDecl",
+    "mangledName": "$s7Tessera21MrzCameraReadSnapshotV",
+    "moduleName": "Tessera",
+    "name": "MrzCameraReadSnapshot",
+    "printedName": "MrzCameraReadSnapshot",
+    "usr": "s:7Tessera21MrzCameraReadSnapshotV"
+   },
+   {
+    "children": [
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "MrzCameraReadFinish",
+            "printedName": "Tessera.MrzCameraReadFinish",
+            "usr": "s:7Tessera19MrzCameraReadFinishO"
+           },
+           {
+            "children": [
+             {
+              "kind": "TypeNominal",
+              "name": "MrzDocument",
+              "printedName": "TesseraCore.MrzDocument",
+              "usr": "c:objc(cs)TesseraMrzDocument"
+             },
+             {
+              "kind": "TypeNominal",
+              "name": "MrzScanResultDecoded",
+              "printedName": "TesseraCore.MrzScanResultDecoded",
+              "usr": "c:objc(cs)TesseraMrzScanResultDecoded"
+             }
+            ],
+            "kind": "TypeNominal",
+            "name": "Tuple",
+            "printedName": "(document: TesseraCore.MrzDocument, decoded: TesseraCore.MrzScanResultDecoded)"
+           }
+          ],
+          "kind": "TypeFunc",
+          "name": "Function",
+          "printedName": "(TesseraCore.MrzDocument, TesseraCore.MrzScanResultDecoded) -> Tessera.MrzCameraReadFinish"
+         },
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "MrzCameraReadFinish",
+            "printedName": "Tessera.MrzCameraReadFinish",
+            "usr": "s:7Tessera19MrzCameraReadFinishO"
+           }
+          ],
+          "kind": "TypeNominal",
+          "name": "Metatype",
+          "printedName": "Tessera.MrzCameraReadFinish.Type"
+         }
+        ],
+        "kind": "TypeFunc",
+        "name": "Function",
+        "printedName": "(Tessera.MrzCameraReadFinish.Type) -> (TesseraCore.MrzDocument, TesseraCore.MrzScanResultDecoded) -> Tessera.MrzCameraReadFinish"
+       }
+      ],
+      "declKind": "EnumElement",
+      "kind": "Var",
+      "mangledName": "$s7Tessera19MrzCameraReadFinishO8completeyACSo0aB8DocumentC_So0aB17ScanResultDecodedCtcACmF",
+      "moduleName": "Tessera",
+      "name": "complete",
+      "printedName": "complete",
+      "usr": "s:7Tessera19MrzCameraReadFinishO8completeyACSo0aB8DocumentC_So0aB17ScanResultDecodedCtcACmF"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "MrzCameraReadFinish",
+            "printedName": "Tessera.MrzCameraReadFinish",
+            "usr": "s:7Tessera19MrzCameraReadFinishO"
+           },
+           {
+            "children": [
+             {
+              "kind": "TypeNominal",
+              "name": "MrzDocument",
+              "printedName": "TesseraCore.MrzDocument",
+              "usr": "c:objc(cs)TesseraMrzDocument"
+             },
+             {
+              "kind": "TypeNominal",
+              "name": "MrzScanResultDecoded",
+              "printedName": "TesseraCore.MrzScanResultDecoded",
+              "usr": "c:objc(cs)TesseraMrzScanResultDecoded"
+             }
+            ],
+            "kind": "TypeNominal",
+            "name": "Tuple",
+            "printedName": "(document: TesseraCore.MrzDocument, decoded: TesseraCore.MrzScanResultDecoded)"
+           }
+          ],
+          "kind": "TypeFunc",
+          "name": "Function",
+          "printedName": "(TesseraCore.MrzDocument, TesseraCore.MrzScanResultDecoded) -> Tessera.MrzCameraReadFinish"
+         },
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "MrzCameraReadFinish",
+            "printedName": "Tessera.MrzCameraReadFinish",
+            "usr": "s:7Tessera19MrzCameraReadFinishO"
+           }
+          ],
+          "kind": "TypeNominal",
+          "name": "Metatype",
+          "printedName": "Tessera.MrzCameraReadFinish.Type"
+         }
+        ],
+        "kind": "TypeFunc",
+        "name": "Function",
+        "printedName": "(Tessera.MrzCameraReadFinish.Type) -> (TesseraCore.MrzDocument, TesseraCore.MrzScanResultDecoded) -> Tessera.MrzCameraReadFinish"
+       }
+      ],
+      "declKind": "EnumElement",
+      "kind": "Var",
+      "mangledName": "$s7Tessera19MrzCameraReadFinishO7partialyACSo0aB8DocumentC_So0aB17ScanResultDecodedCtcACmF",
+      "moduleName": "Tessera",
+      "name": "partial",
+      "printedName": "partial",
+      "usr": "s:7Tessera19MrzCameraReadFinishO7partialyACSo0aB8DocumentC_So0aB17ScanResultDecodedCtcACmF"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "MrzCameraReadFinish",
+            "printedName": "Tessera.MrzCameraReadFinish",
+            "usr": "s:7Tessera19MrzCameraReadFinishO"
+           },
+           {
+            "children": [
+             {
+              "kind": "TypeNominal",
+              "name": "CameraError",
+              "printedName": "any TesseraCore.CameraError",
+              "usr": "c:objc(pl)TesseraCameraError"
+             }
+            ],
+            "kind": "TypeNominal",
+            "name": "Tuple",
+            "printedName": "(error: any TesseraCore.CameraError)"
+           }
+          ],
+          "kind": "TypeFunc",
+          "name": "Function",
+          "printedName": "(any TesseraCore.CameraError) -> Tessera.MrzCameraReadFinish"
+         },
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "MrzCameraReadFinish",
+            "printedName": "Tessera.MrzCameraReadFinish",
+            "usr": "s:7Tessera19MrzCameraReadFinishO"
+           }
+          ],
+          "kind": "TypeNominal",
+          "name": "Metatype",
+          "printedName": "Tessera.MrzCameraReadFinish.Type"
+         }
+        ],
+        "kind": "TypeFunc",
+        "name": "Function",
+        "printedName": "(Tessera.MrzCameraReadFinish.Type) -> (any TesseraCore.CameraError) -> Tessera.MrzCameraReadFinish"
+       }
+      ],
+      "declKind": "EnumElement",
+      "kind": "Var",
+      "mangledName": "$s7Tessera19MrzCameraReadFinishO12cameraFailedyACSo0aC5Error_p_tcACmF",
+      "moduleName": "Tessera",
+      "name": "cameraFailed",
+      "printedName": "cameraFailed",
+      "usr": "s:7Tessera19MrzCameraReadFinishO12cameraFailedyACSo0aC5Error_p_tcACmF"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "MrzCameraReadFinish",
+          "printedName": "Tessera.MrzCameraReadFinish",
+          "usr": "s:7Tessera19MrzCameraReadFinishO"
+         },
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "MrzCameraReadFinish",
+            "printedName": "Tessera.MrzCameraReadFinish",
+            "usr": "s:7Tessera19MrzCameraReadFinishO"
+           }
+          ],
+          "kind": "TypeNominal",
+          "name": "Metatype",
+          "printedName": "Tessera.MrzCameraReadFinish.Type"
+         }
+        ],
+        "kind": "TypeFunc",
+        "name": "Function",
+        "printedName": "(Tessera.MrzCameraReadFinish.Type) -> Tessera.MrzCameraReadFinish"
+       }
+      ],
+      "declKind": "EnumElement",
+      "kind": "Var",
+      "mangledName": "$s7Tessera19MrzCameraReadFinishO9cancelledyA2CmF",
+      "moduleName": "Tessera",
+      "name": "cancelled",
+      "printedName": "cancelled",
+      "usr": "s:7Tessera19MrzCameraReadFinishO9cancelledyA2CmF"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "MrzCameraReadFinish",
+          "printedName": "Tessera.MrzCameraReadFinish",
+          "usr": "s:7Tessera19MrzCameraReadFinishO"
+         },
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "MrzCameraReadFinish",
+            "printedName": "Tessera.MrzCameraReadFinish",
+            "usr": "s:7Tessera19MrzCameraReadFinishO"
+           }
+          ],
+          "kind": "TypeNominal",
+          "name": "Metatype",
+          "printedName": "Tessera.MrzCameraReadFinish.Type"
+         }
+        ],
+        "kind": "TypeFunc",
+        "name": "Function",
+        "printedName": "(Tessera.MrzCameraReadFinish.Type) -> Tessera.MrzCameraReadFinish"
+       }
+      ],
+      "declKind": "EnumElement",
+      "kind": "Var",
+      "mangledName": "$s7Tessera19MrzCameraReadFinishO8timedOutyA2CmF",
+      "moduleName": "Tessera",
+      "name": "timedOut",
+      "printedName": "timedOut",
+      "usr": "s:7Tessera19MrzCameraReadFinishO8timedOutyA2CmF"
+     },
+     {
+      "children": [
+       {
+        "children": [
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "MrzCameraReadFinish",
+            "printedName": "Tessera.MrzCameraReadFinish",
+            "usr": "s:7Tessera19MrzCameraReadFinishO"
+           },
+           {
+            "kind": "TypeNominal",
+            "name": "MrzCameraReadEnding",
+            "printedName": "TesseraCore.MrzCameraReadEnding",
+            "usr": "c:objc(cs)TesseraMrzCameraReadEnding"
+           }
+          ],
+          "kind": "TypeFunc",
+          "name": "Function",
+          "printedName": "(TesseraCore.MrzCameraReadEnding) -> Tessera.MrzCameraReadFinish"
+         },
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "MrzCameraReadFinish",
+            "printedName": "Tessera.MrzCameraReadFinish",
+            "usr": "s:7Tessera19MrzCameraReadFinishO"
+           }
+          ],
+          "kind": "TypeNominal",
+          "name": "Metatype",
+          "printedName": "Tessera.MrzCameraReadFinish.Type"
+         }
+        ],
+        "kind": "TypeFunc",
+        "name": "Function",
+        "printedName": "(Tessera.MrzCameraReadFinish.Type) -> (TesseraCore.MrzCameraReadEnding) -> Tessera.MrzCameraReadFinish"
+       }
+      ],
+      "declKind": "EnumElement",
+      "kind": "Var",
+      "mangledName": "$s7Tessera19MrzCameraReadFinishO5otheryACSo0abcD6EndingCcACmF",
+      "moduleName": "Tessera",
+      "name": "other",
+      "printedName": "other",
+      "usr": "s:7Tessera19MrzCameraReadFinishO5otheryACSo0abcD6EndingCcACmF"
+     },
+     {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "String",
+          "printedName": "Swift.String",
+          "usr": "s:SS"
+         }
+        ],
+        "declKind": "Accessor",
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera19MrzCameraReadFinishO11descriptionSSvg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera19MrzCameraReadFinishO11descriptionSSvg"
+       }
+      ],
+      "children": [
+       {
+        "kind": "TypeNominal",
+        "name": "String",
+        "printedName": "Swift.String",
+        "usr": "s:SS"
+       }
+      ],
+      "declKind": "Var",
+      "kind": "Var",
+      "mangledName": "$s7Tessera19MrzCameraReadFinishO11descriptionSSvp",
+      "moduleName": "Tessera",
+      "name": "description",
+      "printedName": "description",
+      "usr": "s:7Tessera19MrzCameraReadFinishO11descriptionSSvp"
+     },
+     {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "String",
+          "printedName": "Swift.String",
+          "usr": "s:SS"
+         }
+        ],
+        "declKind": "Accessor",
+        "kind": "Accessor",
+        "mangledName": "$s7Tessera19MrzCameraReadFinishO16debugDescriptionSSvg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:7Tessera19MrzCameraReadFinishO16debugDescriptionSSvg"
+       }
+      ],
+      "children": [
+       {
+        "kind": "TypeNominal",
+        "name": "String",
+        "printedName": "Swift.String",
+        "usr": "s:SS"
+       }
+      ],
+      "declKind": "Var",
+      "kind": "Var",
+      "mangledName": "$s7Tessera19MrzCameraReadFinishO16debugDescriptionSSvp",
+      "moduleName": "Tessera",
+      "name": "debugDescription",
+      "printedName": "debugDescription",
+      "usr": "s:7Tessera19MrzCameraReadFinishO16debugDescriptionSSvp"
+     }
+    ],
+    "conformances": [
+     {
+      "kind": "Conformance",
+      "mangledName": "$ss16SendableMetatypeP",
+      "name": "SendableMetatype",
+      "printedName": "SendableMetatype",
+      "usr": "s:s16SendableMetatypeP"
+     },
+     {
+      "kind": "Conformance",
+      "mangledName": "$ss23CustomStringConvertibleP",
+      "name": "CustomStringConvertible",
+      "printedName": "CustomStringConvertible",
+      "usr": "s:s23CustomStringConvertibleP"
+     },
+     {
+      "kind": "Conformance",
+      "mangledName": "$ss28CustomDebugStringConvertibleP",
+      "name": "CustomDebugStringConvertible",
+      "printedName": "CustomDebugStringConvertible",
+      "usr": "s:s28CustomDebugStringConvertibleP"
+     },
+     {
+      "kind": "Conformance",
+      "mangledName": "$ss8SendableP",
+      "name": "Sendable",
+      "printedName": "Sendable",
+      "usr": "s:s8SendableP"
+     }
+    ],
+    "declKind": "Enum",
+    "isEnumExhaustive": true,
+    "kind": "TypeDecl",
+    "mangledName": "$s7Tessera19MrzCameraReadFinishO",
+    "moduleName": "Tessera",
+    "name": "MrzCameraReadFinish",
+    "printedName": "MrzCameraReadFinish",
+    "usr": "s:7Tessera19MrzCameraReadFinishO"
+   },
+   {
+    "children": [
+     {
       "children": [
        {
         "kind": "TypeNominal",

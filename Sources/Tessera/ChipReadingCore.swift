@@ -19,7 +19,8 @@ final class ChipReadingCore<Update: Sendable, Ending: Sendable>: @unchecked Send
 
     private let continuation: AsyncStream<Update>.Continuation
     private let lock = NSLock()
-    private var handle: (any ChipReadHandle)?
+    /// What stops the read: the handle's `cancel()`, as a closure so any Kotlin handle type fits.
+    private var cancelAction: (() -> Void)?
     private var cancelRequested = false
     private var cancelSent = false
     private var ending: Ending?
@@ -42,16 +43,29 @@ final class ChipReadingCore<Update: Sendable, Ending: Sendable>: @unchecked Send
 
     /// Stores the read's handle. A cancel that came before this is sent now, once.
     func attach(_ newHandle: any ChipReadHandle) {
+        attach(cancelAction: { newHandle.cancel() })
+    }
+
+    /// As ``attach(_:)`` for any handle: pass what stops the read. Used by the camera read, whose Kotlin
+    /// handle is another type.
+    func attach(cancelAction newAction: @escaping () -> Void) {
         lock.lock()
         if ending != nil {
             lock.unlock()
             return
         }
-        handle = newHandle
+        cancelAction = newAction
         let sendNow = cancelRequested && !cancelSent
         if sendNow { cancelSent = true }
         lock.unlock()
-        if sendNow { newHandle.cancel() }
+        if sendNow { newAction() }
+    }
+
+    /// Whether the ending was recorded: the stream finishes at the same moment.
+    var isEnded: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return ending != nil
     }
 
     /// Passes one update on. Updates after the ending are dropped.
@@ -72,7 +86,7 @@ final class ChipReadingCore<Update: Sendable, Ending: Sendable>: @unchecked Send
         ending = newEnding
         let woken = waiters
         waiters = []
-        handle = nil
+        cancelAction = nil
         let observer = retainedObserver
         retainedObserver = nil
         continuation.finish()
@@ -89,13 +103,13 @@ final class ChipReadingCore<Update: Sendable, Ending: Sendable>: @unchecked Send
             return
         }
         cancelRequested = true
-        guard let target = handle else {
+        guard let target = cancelAction else {
             lock.unlock()
             return // attach() sends it
         }
         cancelSent = true
         lock.unlock()
-        target.cancel()
+        target()
     }
 
     /// The ending, now if it happened, otherwise when it does.
