@@ -28,6 +28,10 @@ Principles, process, and documentation rules live in the main repository's `CLAU
   regenerates `api/TesseraUI.baseline.json` with the Xcode version pinned in CI. The Swift
   layer's own API has `api/Tessera.baseline.json` (`scripts/check-public-api.sh Tessera`, with
   the local framework until a release carries the Kotlin API it needs).
+- CI builds against the released framework. A pull request that needs Kotlin API not released yet
+  sets `TESSERA_FRAMEWORK_REF` in `ci.yml` to the main-repository commit that has it; CI then builds
+  the framework from that commit first (about 15 minutes more). Empty it again before the release:
+  a release pin pull request fails while it is set.
 - Merge rules differ from the main repository: merge commits, squash, and rebase are
   all allowed (the release workflow merges its pin PR with a merge commit); `main`
   needs a PR, signed commits and the `build-test-apiguard` check (the "Protect main" rule
