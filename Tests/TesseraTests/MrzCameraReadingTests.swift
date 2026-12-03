@@ -98,7 +98,9 @@ struct MrzCameraReadingTests {
         let scanner = FakeScanner()
         let reading = MrzCameraReading.start(
             scanner: scanner,
-            settings: try Self.settings(timeoutMillis: 20_000, accepted: [DocumentCategory.identityCard]))
+            // The time limit is only a safety net, so a broken read cannot hang the run. Tests run in
+            // parallel on one main queue; on a busy CI machine 20 seconds was not enough (TES-413).
+            settings: try Self.settings(timeoutMillis: 120_000, accepted: [DocumentCategory.identityCard]))
         try await Self.listening(scanner)
         let frame = Self.decoded() // a passport
         scanner.flow.send(frame)
@@ -108,6 +110,10 @@ struct MrzCameraReadingTests {
             return nil
         }
         let update = await consumer.value
+        if update == nil {
+            Issue.record("the read ended before the notice: \(await reading.ending)")
+            return
+        }
         let kind = try #require(update?.notAccepted as? NotAcceptedKindOfCategory)
         #expect(kind.category === DocumentCategory.passport)
         #expect(!reading.isEnded)
