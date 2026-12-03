@@ -50,17 +50,21 @@ enum NotAcceptedKind: Equatable {
 
 /// The refusal of `decoded` under `acceptedDocumentTypes`, otherwise `nil`. `nil` also when the reading did not
 /// parse. A category outside the set refuses the reading. A reading whose kind cannot be told is refused only
-/// when the app limits the kinds it takes; with every category accepted it is not filtered. Mirrors the Android
-/// `notAcceptedKind`.
+/// when the app limits the kinds it takes; with every category accepted it is not filtered. The rule itself is
+/// the SDK's shared `notAcceptedKind` (the same code the one-call camera read and the Android screen use);
+/// this function only turns its answer into the screen's own ``NotAcceptedKind``.
 func notAcceptedKind(
     _ decoded: MrzScanResultDecoded,
     acceptedDocumentTypes: Set<DocumentCategory>
 ) -> NotAcceptedKind? {
-    guard decoded.parse is ParseResult.Success || decoded.parse is ParseResult.PartialSuccess else { return nil }
-    if let category = documentCategory(of: decoded) {
-        return acceptedDocumentTypes.contains(category) ? nil : .ofCategory(category)
-    }
-    return acceptedDocumentTypes == allDocumentCategories ? nil : .unknown
+    guard let refusal = NotAcceptedKindKt.notAcceptedKind(
+        decoded: decoded,
+        acceptedDocumentTypes: acceptedDocumentTypes
+    ) else { return nil }
+    if let ofCategory = refusal as? NotAcceptedKindOfCategory { return .ofCategory(ofCategory.category) }
+    // `NotAcceptedKindUnknown`, and any member a later release adds: a refusal the screen words as
+    // "we could not tell what kind of document this is".
+    return .unknown
 }
 
 // MARK: - Live camera

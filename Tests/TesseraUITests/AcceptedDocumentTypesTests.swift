@@ -240,7 +240,7 @@ struct AcceptedDocumentTypesTests {
             quality: ScanQuality(mrzRegionFound: false, ocrConfidence: nil, recognizedLineCount: 0))
     }
 
-    private func liveNotice(_ model: ScannerModel) -> NotAcceptedKind? {
+    private func liveNotice(_ model: ScannerModel) -> TesseraUI.NotAcceptedKind? {
         if case let .scanning(_, _, read) = model.state { return read }
         return nil
     }
