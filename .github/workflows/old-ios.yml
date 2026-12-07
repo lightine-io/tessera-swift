@@ -1,8 +1,9 @@
 name: old-ios
 run-name: "old-ios · ${{ github.event_name == 'schedule' && 'weekly run' || format('manual run of {0}', inputs.tessera_ref) }}"
 
-# Runs the package's tests on real iOS 15, 16, 17 and 18 simulators, plus a control leg on the image's own
-# iOS (TES-343: the minimum went from iOS 18 to iOS 15). No old simulator runs on the maintainer's Mac
+# Runs the package's tests on real iOS 16, 17 and 18 simulators, plus a control leg on the image's own
+# iOS (TES-343: the minimum went from iOS 18 to iOS 15). iOS 15 itself cannot run on any hosted runner
+# (TES-387, see the matrix comment). No old simulator runs on the maintainer's Mac
 # (Xcode 27), so this is the only place the old-iOS code paths run. Not part of ci.yml: it downloads
 # multi-GB runtimes and builds the framework.
 #
@@ -29,13 +30,14 @@ on:
         required: false
         default: main
       focus:
-        description: "full: every test on every leg. permission: only ScannerModelPermissionTests, only on iOS 16.4, with a trace"
+        description: "full: every test on every leg. permission: only ScannerModelPermissionTests, only on iOS 16.4, with a trace. ios15: only the iOS 15 leg (expected to fail: no runner offers it)"
         required: false
         type: choice
         default: full
         options:
           - full
           - permission
+          - ios15
   schedule:
     # Mondays 04:17 UTC. A scheduled run has no inputs, so it builds `main` with the `full` focus.
     - cron: "17 4 * * 1"
@@ -130,11 +132,17 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      # `optional`: a leg whose runtime this runner's Xcode may not offer. If none of its versions installs, the
-      # leg ends with a warning and runs no test, so the run stays green; if one installs, its tests count.
-      # The `permission` focus keeps only the iOS 16.4 leg. (`env` is not readable here, hence the repeat.)
+      # No iOS 15 leg in the `full` focus (TES-387): no GitHub-hosted macOS runner can install an iOS 15
+      # simulator. On macos-26 with Xcode 26.6, `xcodebuild -downloadPlatform iOS` answered "not available for
+      # download" for 15.5, 15.4, 15.2 and 15.0 in every variant (runs 45492838701 and 45864758341); the
+      # macos-15 image lists iOS 18.0 as its oldest simulator. A leg that can only skip would show green
+      # without testing anything. No CI run tests iOS 15 (the oldest tested is 16.4); TES-387 records the
+      # owner's choice. The `ios15` focus below keeps the leg, so a run can re-probe the runners. It fails when no runtime installs. Re-add the leg to
+      # `full` only if that run ever passes.
+      # The `permission` focus keeps only the iOS 16.4 leg; `ios15` only the iOS 15 leg. (`env` is not
+      # readable here, hence the repeat.)
       matrix:
-        include: ${{ fromJSON(inputs.focus == 'permission' && '[{"label":"iOS 16.4","ios":"16.4","device":"iPhone 14","xcode":"26.6","install":true,"optional":false}]' || '[{"label":"iOS 15","ios":"15.5 15.4 15.2 15.0","device":"iPhone 13","xcode":"26.6","install":true,"optional":true},{"label":"iOS 16.4","ios":"16.4","device":"iPhone 14","xcode":"26.6","install":true,"optional":false},{"label":"iOS 17.5","ios":"17.5","device":"iPhone 15","xcode":"26.6","install":true,"optional":false},{"label":"iOS 18","ios":"18.6 18.5 18.4","device":"iPhone 16","xcode":"26.6","install":true,"optional":false},{"label":"iOS 26.4.1 (control, on the image)","ios":"26.4.1","device":"iPhone 17","xcode":"26.4.1","install":false,"optional":false}]') }}
+        include: ${{ fromJSON(inputs.focus == 'permission' && '[{"label":"iOS 16.4","ios":"16.4","device":"iPhone 14","xcode":"26.6","install":true}]' || inputs.focus == 'ios15' && '[{"label":"iOS 15","ios":"15.5 15.4 15.2 15.0","device":"iPhone 13","xcode":"26.6","install":true}]' || '[{"label":"iOS 16.4","ios":"16.4","device":"iPhone 14","xcode":"26.6","install":true},{"label":"iOS 17.5","ios":"17.5","device":"iPhone 15","xcode":"26.6","install":true},{"label":"iOS 18","ios":"18.6 18.5 18.4","device":"iPhone 16","xcode":"26.6","install":true},{"label":"iOS 26.4.1 (control, on the image)","ios":"26.4.1","device":"iPhone 17","xcode":"26.4.1","install":false}]') }}
         # Xcode 26.4.1 crashes XCTest's start-up on iOS 15 simulators (Apple forum thread 822916,
         # "Tests fail to run on iOS 15 simulators", fixed in Xcode 26.5), so the old legs use the
         # newest Xcode on the image. The control leg uses the Xcode and runtime ci.yml uses.
@@ -205,17 +213,11 @@ jobs:
           xcrun simctl list runtimes || true
           xcodebuild -showsdks || true
           echo "::endgroup::"
-          if [ "${{ matrix.optional }}" = true ]; then
-            # Run 45492838701: every iOS 15 version and variant answered "not available for download".
-            echo "::warning title=No iOS ${{ matrix.label }} runtime on this runner::No version of ${{ matrix.ios }} is available for download to this Xcode on this runner, so no test ran on ${{ matrix.label }}. Answers:$ANSWERS"
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          echo "::error::No iOS ${{ matrix.ios }} runtime could be installed. Answers:$ANSWERS"
+          # A leg that could not get its runtime tested nothing: it fails, it never skips (TES-387).
+          echo "::error title=No ${{ matrix.label }} runtime on this runner::No version of ${{ matrix.ios }} could be installed, so no test ran on ${{ matrix.label }}. Answers:$ANSWERS"
           exit 1
 
       - name: Use the installed runtime
-        if: steps.rt.outputs.skip != 'true'
         id: ver
         run: |
           if [ -n "${{ steps.rt.outputs.version }}" ]; then V="${{ steps.rt.outputs.version }}"; else V="${{ matrix.ios }}"; fi
@@ -223,11 +225,9 @@ jobs:
           echo "Testing on iOS $V"
 
       - name: Simulator runtimes after
-        if: steps.rt.outputs.skip != 'true'
         run: xcrun simctl list runtimes
 
       - name: Create and boot the simulator
-        if: steps.rt.outputs.skip != 'true'
         id: sim
         run: |
           set -euo pipefail
@@ -258,7 +258,6 @@ jobs:
           xcrun simctl list devices | grep -F "$UDID"
 
       - name: Test (iOS ${{ steps.ver.outputs.version }})
-        if: steps.rt.outputs.skip != 'true'
         timeout-minutes: 60
         env:
           TESSERA_LOCAL_XCFRAMEWORK: "1"
@@ -284,7 +283,7 @@ jobs:
             -skipPackagePluginValidation 2>&1 | tee "$RUNNER_TEMP/test-${{ matrix.label }}.log"
 
       - name: Permission trace (iOS ${{ steps.ver.outputs.version }})
-        if: always() && steps.rt.outputs.skip != 'true'
+        if: always()
         run: |
           LOG="$RUNNER_TEMP/test-${{ matrix.label }}.log"
           [ -f "$LOG" ] || { echo "No test log."; exit 0; }
@@ -294,7 +293,7 @@ jobs:
       # Prints the result line, the test counts, each failing test with its message, and every line that
       # says the test process could not load or crashed. Always ends green: the Test step carries the result.
       - name: Failure summary (iOS ${{ steps.ver.outputs.version }})
-        if: always() && steps.rt.outputs.skip != 'true'
+        if: always()
         env:
           LOG: ${{ runner.temp }}/test-${{ matrix.label }}.log
           BUNDLE: ${{ runner.temp }}/result-${{ matrix.label }}.xcresult
@@ -349,7 +348,7 @@ jobs:
       # Two uploads: the console log is small and goes first; the result bundle is large and once timed out.
       # Neither may change the job's result, which is the Test step's.
       - name: Upload the log
-        if: failure() && steps.rt.outputs.skip != 'true'
+        if: failure()
         continue-on-error: true
         timeout-minutes: 10
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -360,7 +359,7 @@ jobs:
           retention-days: 7
 
       - name: Upload the result bundle
-        if: failure() && steps.rt.outputs.skip != 'true'
+        if: failure()
         continue-on-error: true
         timeout-minutes: 20
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
