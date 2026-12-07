@@ -25,7 +25,7 @@ struct ScanView: View {
 
     private func scan() async {
         let scanner = makeScanner()
-        let results = scanner.resultStream
+        let results = scanner.resultUpdates
         scanner.start()
         for await result in results {
             if let decoded = result as? MrzScanResultDecoded,
@@ -51,7 +51,7 @@ enum ForAwait {
         private(set) var lastCode: String?
 
         func run(_ scanner: AVCaptureMrzScanner) async {
-            let results = scanner.resultStream
+            let results = scanner.resultUpdates
             scanner.start()
             for await result in results {
                 if let capture = result as? MrzScanResultCaptureError { lastCode = capture.error.code }

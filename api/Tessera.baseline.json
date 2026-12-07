@@ -14943,6 +14943,80 @@
    {
     "children": [
      {
+      "accessors": [
+       {
+        "accessorKind": "get",
+        "children": [
+         {
+          "children": [
+           {
+            "kind": "TypeNominal",
+            "name": "MrzScanResult",
+            "printedName": "any TesseraCore.MrzScanResult",
+            "usr": "c:objc(pl)TesseraMrzScanResult"
+           }
+          ],
+          "kind": "TypeNominal",
+          "name": "AsyncStream",
+          "printedName": "_Concurrency.AsyncStream<any TesseraCore.MrzScanResult>",
+          "usr": "s:ScS"
+         }
+        ],
+        "declKind": "Accessor",
+        "genericSig": "<Self where Self : TesseraCore.MrzCameraScanner>",
+        "isFromExtension": true,
+        "kind": "Accessor",
+        "mangledName": "$sSo23TesseraMrzCameraScannerP0A0E13resultUpdatesScSySo0aB10ScanResult_pGvg",
+        "moduleName": "Tessera",
+        "name": "Get",
+        "printedName": "Get()",
+        "usr": "s:So23TesseraMrzCameraScannerP0A0E13resultUpdatesScSySo0aB10ScanResult_pGvg"
+       }
+      ],
+      "children": [
+       {
+        "children": [
+         {
+          "kind": "TypeNominal",
+          "name": "MrzScanResult",
+          "printedName": "any TesseraCore.MrzScanResult",
+          "usr": "c:objc(pl)TesseraMrzScanResult"
+         }
+        ],
+        "kind": "TypeNominal",
+        "name": "AsyncStream",
+        "printedName": "_Concurrency.AsyncStream<any TesseraCore.MrzScanResult>",
+        "usr": "s:ScS"
+       }
+      ],
+      "declKind": "Var",
+      "isFromExtension": true,
+      "kind": "Var",
+      "mangledName": "$sSo23TesseraMrzCameraScannerP0A0E13resultUpdatesScSySo0aB10ScanResult_pGvp",
+      "moduleName": "Tessera",
+      "name": "resultUpdates",
+      "printedName": "resultUpdates",
+      "usr": "s:So23TesseraMrzCameraScannerP0A0E13resultUpdatesScSySo0aB10ScanResult_pGvp"
+     }
+    ],
+    "conformances": [],
+    "declAttributes": [
+     "Dynamic",
+     "ObjC"
+    ],
+    "declKind": "Protocol",
+    "genericSig": "<Self : AnyObject>",
+    "isExternal": true,
+    "kind": "TypeDecl",
+    "moduleName": "TesseraCore",
+    "name": "MrzCameraScanner",
+    "objc_name": "TesseraMrzCameraScanner",
+    "printedName": "MrzCameraScanner",
+    "usr": "c:objc(pl)TesseraMrzCameraScanner"
+   },
+   {
+    "children": [
+     {
       "children": [
        {
         "kind": "TypeNominal",

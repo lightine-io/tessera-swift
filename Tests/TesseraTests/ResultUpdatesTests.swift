@@ -1,14 +1,13 @@
 import Foundation
 import Testing
-import Tessera
-@testable import TesseraUI
+@testable import Tessera
 
-/// `MrzCameraScanner.resultStream` and the `KotlinFlowStream` adapter behind it (TES-31): order, main-actor
+/// `MrzCameraScanner.resultUpdates` and the `KotlinFlowStream` adapter behind it (TES-31): order, main-actor
 /// delivery to a main-actor loop, and that ending the loop ends the Kotlin collection.
 // The package supports iOS 15, so these tests run there: thread-safe state uses ``Locked`` (an `NSLock`),
 // not `Mutex` (iOS 18), and waits use `Task.sleep(nanoseconds:)`, not `Duration` (iOS 16).
 @MainActor
-struct ResultStreamTests {
+struct ResultUpdatesTests {
     /// A result tagged with `tag` in `recognizedLineCount`, so a test can check the order.
     private static func result(_ tag: Int32) -> any MrzScanResult {
         MrzScanResultCaptureError(
@@ -99,6 +98,21 @@ struct ResultStreamTests {
         #expect(try await waitUntil { flow.collectEnded })
     }
 
+    @Test func theScannerPropertyReadsTheScannersResultsFlow() async throws {
+        let scanner = FlowScanner()
+        let seen = Recorder()
+        let consumer = Task { @MainActor in
+            for await result in scanner.resultUpdates { seen.record(result) }
+        }
+        scanner.flow.send(Self.result(3))
+        scanner.flow.send(Self.result(4))
+        let got = try await waitUntil { seen.tags.count == 2 }
+        consumer.cancel()
+
+        #expect(got)
+        #expect(seen.tags == [3, 4])
+    }
+
     @Test func theStreamFinishesWhenTheFlowCompletes() async throws {
         let flow = FakeFlow()
         let seen = Recorder()
@@ -113,18 +127,6 @@ struct ResultStreamTests {
     }
 }
 
-
-/// A value behind an `NSLock`, in place of `Mutex`, which needs iOS 18.
-private final class Locked<Value>: @unchecked Sendable {
-    private let lock = NSLock()
-    private var value: Value
-    init(_ value: Value) { self.value = value }
-    func withLock<R>(_ body: (inout Value) -> R) -> R {
-        lock.lock()
-        defer { lock.unlock() }
-        return body(&value)
-    }
-}
 
 /// A thread-safe flag a `@Sendable` callback can set.
 private final class Flag: Sendable {
@@ -181,4 +183,12 @@ private final class FakeFlow: NSObject, Kotlinx_coroutines_coreFlow, @unchecked 
             }
         }
     }
+}
+
+/// A scanner that does nothing but hold a flow the tests send into.
+private final class FlowScanner: NSObject, MrzCameraScanner, @unchecked Sendable {
+    let flow = FakeFlow()
+    func start() {}
+    func stop() {}
+    var results: any Kotlinx_coroutines_coreFlow { flow }
 }

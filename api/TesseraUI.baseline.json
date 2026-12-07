@@ -3427,7 +3427,11 @@
         "usr": "s:ScS"
        }
       ],
+      "declAttributes": [
+       "Available"
+      ],
       "declKind": "Var",
+      "deprecated": true,
       "isFromExtension": true,
       "kind": "Var",
       "mangledName": "$sSo23TesseraMrzCameraScannerP0A2UIE12resultStreamScSySo0aB10ScanResult_pGvp",
