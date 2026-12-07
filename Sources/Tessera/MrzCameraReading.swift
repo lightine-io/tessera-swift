@@ -189,7 +189,7 @@ public final class MrzCameraReading: @unchecked Sendable {
 ///
 /// - Since: 1.2.0
 public struct MrzCameraReadSnapshot: @unchecked Sendable, CustomStringConvertible {
-    /// How many frames in a row agree on one reading now.
+    /// How many frames agree on the leading reading so far; they need not follow each other.
     public let agreement: Int
     /// How many agreeing frames end the read.
     public let threshold: Int
