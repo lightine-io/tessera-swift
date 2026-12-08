@@ -1,0 +1,50 @@
+# Runs a red CI run once more when it failed only because GitHub had no macOS runner for its job
+# (TES-397). GitHub then cancels the job with the note "The job was not acquired by Runner of type
+# hosted even after multiple attempts"; that is no defect in the change, and it was a false red
+# someone had to re-run by hand. Only the first attempt is re-run, so a lasting shortage stays red.
+# The main repository does the same for its own check (lightine-io/tessera, runner-retry.yml).
+#
+# Security: workflow_run runs the default branch's copy of this file; it checks out nothing and
+# only reads the run through the API.
+
+name: Runner retry
+run-name: "Runner retry · ${{ github.event.workflow_run.display_title }}"
+
+on:
+  workflow_run:
+    # Matches the workflow's NAME: rename ci.yml's `name:` and this line together.
+    workflows: ["CI"]
+    types: [completed]
+
+permissions:
+  actions: write
+  checks: read
+
+jobs:
+  retry:
+    name: CI · re-run after a runner shortage
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      RUN_ID: ${{ github.event.workflow_run.id }}
+    steps:
+      - name: Re-run when every job that did not pass found no runner
+        run: |
+          jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
+            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | [.id, .conclusion, .name] | @tsv')
+          if [ -z "$jobs" ]; then
+            echo "No job failed (a newer push replaced the run): nothing to re-run." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          while IFS=$'\t' read -r id conclusion name; do
+            if [ "$conclusion" != "cancelled" ] || \
+               ! gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message' | grep -q "not acquired by Runner"; then
+              echo "$name ended $conclusion for a real reason: nothing to re-run." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          done <<< "$jobs"
+          echo "Only a runner shortage made this run red: running the failed jobs again." | tee -a "$GITHUB_STEP_SUMMARY"
+          gh run rerun "$RUN_ID" -R "$REPO" --failed
