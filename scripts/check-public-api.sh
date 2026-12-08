@@ -18,28 +18,32 @@
 #   ./scripts/check-public-api.sh --update              # TesseraUI: regenerate the baseline after an intentional change
 #   ./scripts/check-public-api.sh Tessera               # Tessera: verify
 #   ./scripts/check-public-api.sh Tessera --update      # Tessera: regenerate
+#   ./scripts/check-public-api.sh TesseraUI Tessera     # both modules from ONE clean build (CI mode);
+#                                                       # with --update it regenerates both baselines
 #
 # Regenerating the baseline is how you ACCEPT a surface change; the diff in review shows exactly what moved.
 set -euo pipefail
 
-MODULE="TesseraUI"
-if [[ $# -gt 0 && "$1" != --* ]]; then
-  MODULE="$1"
-  shift
-fi
-case "$MODULE" in
-  TesseraUI|Tessera) ;;
-  *) echo "ERROR: unknown module '$MODULE' (TesseraUI or Tessera)" >&2; exit 2 ;;
-esac
-SCHEME="$MODULE"
+MODULES=()
+UPDATE=0
+for arg in "$@"; do
+  case "$arg" in
+    --update) UPDATE=1 ;;
+    TesseraUI|Tessera) MODULES+=("$arg") ;;
+    *) echo "ERROR: unknown argument '$arg' (modules: TesseraUI, Tessera; flag: --update)" >&2; exit 2 ;;
+  esac
+done
+[[ ${#MODULES[@]} -gt 0 ]] || MODULES=(TesseraUI)
+# One build serves every module: TesseraUI depends on Tessera, so building the TesseraUI scheme also
+# puts the Tessera module in the same products folder. Tessera alone builds its own scheme.
+SCHEME="Tessera"
+for m in "${MODULES[@]}"; do [[ "$m" != "TesseraUI" ]] || SCHEME="TesseraUI"; done
 TARGET_TRIPLE="arm64-apple-ios15.0-simulator"       # matches Package.swift .iOS(.v15)
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BASELINE="$REPO_ROOT/api/$MODULE.baseline.json"
 DERIVED_SUFFIX=""
-[[ "$MODULE" == "TesseraUI" ]] || DERIVED_SUFFIX="-$MODULE"
+[[ "$SCHEME" == "TesseraUI" ]] || DERIVED_SUFFIX="-$SCHEME"
 DDP="${API_GUARD_DERIVED_DATA:-$REPO_ROOT/.build-apiguard$DERIVED_SUFFIX}"
 PRODUCTS="$DDP/Build/Products/Debug-iphonesimulator"
-CURRENT="$(mktemp -t "$MODULE.current.XXXXXX.json")"
 
 # Strip the machine-specific -I/-F search paths swift-api-digester echoes into the dump, so the baseline is
 # portable across machines/CI. The paths appear as JSON string values (with escaped slashes) containing
@@ -104,33 +108,39 @@ xcodebuild build \
   -quiet
 
 SDK="$(xcrun --sdk iphonesimulator --show-sdk-path)"
-echo "==> Dumping $MODULE public API"
-xcrun --sdk iphonesimulator swift-api-digester -dump-sdk \
-  -module "$MODULE" \
-  -o "$CURRENT" \
-  -I "$PRODUCTS" -F "$PRODUCTS" -F "$PRODUCTS/PackageFrameworks" \
-  -target "$TARGET_TRIPLE" -sdk "$SDK" \
-  -avoid-location \
-  -abort-on-module-fail
+FAILED=0
+for MODULE in "${MODULES[@]}"; do
+  BASELINE="$REPO_ROOT/api/$MODULE.baseline.json"
+  CURRENT="$(mktemp -t "$MODULE.current.XXXXXX.json")"
+  echo "==> Dumping $MODULE public API"
+  xcrun --sdk iphonesimulator swift-api-digester -dump-sdk \
+    -module "$MODULE" \
+    -o "$CURRENT" \
+    -I "$PRODUCTS" -F "$PRODUCTS" -F "$PRODUCTS/PackageFrameworks" \
+    -target "$TARGET_TRIPLE" -sdk "$SDK" \
+    -avoid-location \
+    -abort-on-module-fail
 
-if [[ "${1:-}" == "--update" ]]; then
-  normalize "$CURRENT" > "$BASELINE"
-  echo "==> Baseline regenerated: $BASELINE"
-  exit 0
-fi
+  if [[ $UPDATE -eq 1 ]]; then
+    normalize "$CURRENT" > "$BASELINE"
+    echo "==> Baseline regenerated: $BASELINE"
+    continue
+  fi
 
-if [[ ! -f "$BASELINE" ]]; then
-  echo "ERROR: no baseline at $BASELINE. Create it with: $0 --update" >&2
-  exit 1
-fi
+  if [[ ! -f "$BASELINE" ]]; then
+    echo "ERROR: no baseline at $BASELINE. Create it with: $0 $MODULE --update" >&2
+    exit 1
+  fi
 
-DIFF_FILE="${TMPDIR:-/tmp}/$MODULE-api.diff"
-if diff -u <(normalize "$BASELINE") <(normalize "$CURRENT") > "$DIFF_FILE"; then
-  echo "==> OK: $MODULE public API matches the baseline."
-else
-  echo "ERROR: $MODULE public API differs from the baseline (TesseraUI: frozen under ADR-007)." >&2
-  echo "       If the change is intentional, review the diff and run: $0 --update" >&2
-  echo "----------------------------------------------------------------------" >&2
-  cat "$DIFF_FILE" >&2
-  exit 1
-fi
+  DIFF_FILE="${TMPDIR:-/tmp}/$MODULE-api.diff"
+  if diff -u <(normalize "$BASELINE") <(normalize "$CURRENT") > "$DIFF_FILE"; then
+    echo "==> OK: $MODULE public API matches the baseline."
+  else
+    echo "ERROR: $MODULE public API differs from the baseline (TesseraUI: frozen under ADR-007)." >&2
+    echo "       If the change is intentional, review the diff and run: $0 $MODULE --update" >&2
+    echo "----------------------------------------------------------------------" >&2
+    cat "$DIFF_FILE" >&2
+    FAILED=1
+  fi
+done
+exit $FAILED
