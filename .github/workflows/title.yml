@@ -1,0 +1,65 @@
+# The pull request title becomes the commit on main, and the board sync finds the card by it
+# (TES-400, TES-397). The check is the main repository's own script, run from a fixed commit.
+#
+# Its own workflow, as in the main repository, on purpose: editing a title (`edited`) re-runs only
+# this check, not the macOS build in ci.yml. It cannot be a `needs:` of ci.yml's `Ready to merge`,
+# so the "Protect main" rule set requires both checks.
+#
+# The release workflow of the main repository opens the Package.swift pin PR from release/vX.Y.Z
+# with the title "chore(release): Tessera vX.Y.Z XCFramework", which names no card; it is exempt.
+#
+# Every action is pinned to a full commit SHA with a version comment, as in ci.yml.
+
+name: Title
+run-name: "Title · #${{ github.event.pull_request.number }}"
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+env:
+  # Keep equal to TESSERA_SCRIPTS_REF in ci.yml: both run the main repository's scripts at one commit.
+  TESSERA_SCRIPTS_REF: de30734c7ff370c10f3512158529f50fe516d69a
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  title:
+    name: Change · title names the card
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the main repository's scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lightine-io/tessera
+          ref: ${{ env.TESSERA_SCRIPTS_REF }}
+          path: .tessera-main
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+
+      - name: Check the title
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [[ "$HEAD_REF" == release/* ]]; then
+            echo "### ⏭️ skipped: Change · title names the card" >> "$GITHUB_STEP_SUMMARY"
+            echo "The release workflow's Package.swift pin PR (release/vX.Y.Z) is exempt." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if bash .tessera-main/scripts/ci/check-pr-title.sh; then
+            echo "### ✅ passed: Change · title names the card" >> "$GITHUB_STEP_SUMMARY"
+          else
+            {
+              echo "### ❌ failed: Change · title names the card"
+              echo "The title must read \`type(scope): subject (TES-123)\` and be 100 characters or fewer. Edit the title; this check runs again by itself."
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi

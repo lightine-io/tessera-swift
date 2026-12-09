@@ -1,6 +1,6 @@
 # Runs a red CI run once more when it failed only because GitHub had no macOS runner for its job
 # (TES-397). GitHub then cancels the job with the note "The job was not acquired by Runner of type
-# hosted even after multiple attempts"; that is no defect in the change, and it was a false red
+# hosted even after multiple attempts", and `Ready to merge` fails because of it; that is no defect in the change, and it was a false red
 # someone had to re-run by hand. Only the first attempt is re-run, so a lasting shortage stays red.
 # The main repository does the same for its own check (lightine-io/tessera, runner-retry.yml).
 #
@@ -34,7 +34,7 @@ jobs:
       - name: Re-run when every job that did not pass found no runner
         run: |
           jobs=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100" \
-            --jq '.jobs[] | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | [.id, .conclusion, .name] | @tsv')
+            --jq '.jobs[] | select(.name != "Ready to merge") | select(.conclusion == "failure" or .conclusion == "cancelled" or .conclusion == "timed_out") | [.id, .conclusion, .name] | @tsv')
           if [ -z "$jobs" ]; then
             echo "No job failed (a newer push replaced the run): nothing to re-run." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0

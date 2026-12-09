@@ -4,9 +4,11 @@ run-name: "CI · ${{ github.event_name == 'pull_request' && format('#{0}', githu
 # Builds, tests, and API-guards the TesseraUI SwiftUI product. String Catalogs and SwiftUI do not compile
 # under `swift build`, so everything runs through xcodebuild against an iOS Simulator (ADR-026 §4/§5).
 #
-# A required check: the "Protect main" rule set requires it before a merge (TES-385). The
-# main repository's release workflow also waits for this check on the Package.swift pin PR (since
-# lightine-io/tessera#286; see its .claude/skills/release-gate/SKILL.md, gates 9 and 10).
+# The checks are named and summarised as in the main repository (TES-397): "Area · what passes", a
+# summary section at the end of each job, and one `Ready to merge` job that decides. The "Protect main"
+# rule set requires `Ready to merge` before a merge (TES-385). The main repository's release workflow
+# also waits for every check on the Package.swift pin PR (since lightine-io/tessera#286; see its
+# .claude/skills/release-gate/SKILL.md, gates 9 and 10). The title check is its own workflow (title.yml).
 #
 # Every action is pinned to a full commit SHA with a version comment, as in the main repository.
 
@@ -21,10 +23,11 @@ permissions:
 
 env:
   # The commit of lightine-io/tessera whose scripts/ folder this workflow runs (the no-network and
-  # no-logging check). It is pinned so that a change to the script in the other repository cannot turn
+  # no-logging check, the branch-name check, and the CI summary scripts). Keep it equal to the same
+  # variable in title.yml. It is pinned so that a change to the script in the other repository cannot turn
   # this repository red; moving the pin is a deliberate act. To move it: set it to the new commit and
   # see the check pass in the same pull request.
-  TESSERA_SCRIPTS_REF: ec6ae1b0b1fd0d64b39ba2a2d04629da52f4c7d1
+  TESSERA_SCRIPTS_REF: de30734c7ff370c10f3512158529f50fe516d69a
   # Which TesseraCore framework the build uses (TES-422). Empty: the released one that Package.swift
   # pins, as an app gets it. A commit of lightine-io/tessera: CI builds the framework from that commit
   # first and builds against it (TESSERA_LOCAL_XCFRAMEWORK), for a change that needs Kotlin API not
@@ -35,12 +38,76 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Each job starts by noting the time and ends with `Write the job summary` (if: always()), which writes
+# its section of the run summary and the outputs `Ready to merge` reads.
 jobs:
+  # Cheap Linux checks, as in the main repository's `Change · repository rules hold`. They run before
+  # (and next to) the macOS job so a wrong branch name or a real-data literal fails in seconds.
+  repo-rules:
+    name: Change · repository rules hold
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      title: ${{ steps.summary.outputs.title }}
+      duration: ${{ steps.summary.outputs.duration }}
+      failures: ${{ steps.summary.outputs.failures }}
+    steps:
+      - name: Note the start time
+        run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # The scripts live in the main repository, at a fixed commit (see TESSERA_SCRIPTS_REF above).
+      - name: Fetch the main repository's scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lightine-io/tessera
+          ref: ${{ env.TESSERA_SCRIPTS_REF }}
+          path: .tessera-main
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      # The release workflow of the main repository opens the Package.swift pin PR from release/vX.Y.Z;
+      # that branch is not a card branch and is exempt.
+      - name: Check the branch name
+        id: branch-name
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'release/')
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: bash .tessera-main/scripts/ci/check-branch-name.sh
+
+      - name: Check for real document data (MRZ guard)
+        id: no-real-document-data
+        run: bash scripts/private-content-scan.sh --mrz-only
+
+      # The SDK's own sources make no network calls and never log. The script's --root is the Kotlin
+      # tree; here it gets an empty folder, so only Sources/ is scanned.
+      - name: Check for network or logging calls in Sources
+        id: no-network-or-logging-calls
+        run: |
+          mkdir -p "$RUNNER_TEMP/no-kotlin"
+          python3 -I .tessera-main/scripts/check-no-network-or-logging.py --root "$RUNNER_TEMP/no-kotlin" --swift .
+
+      - name: Write the job summary
+        id: summary
+        if: always()
+        env:
+          JOB_TITLE: Change · repository rules hold
+          JOB_STATUS: ${{ job.status }}
+          STEPS: ${{ toJSON(steps) }}
+          REPEAT: bash scripts/private-content-scan.sh --mrz-only
+        run: python3 -I .tessera-main/scripts/ci/job-summary.py
+
   build-test-apiguard:
+    name: Swift · builds, tests and API guard pass
     runs-on: macos-26
     # 30 minutes for the usual run; building the framework from the main repository (TESSERA_FRAMEWORK_REF)
     # adds about 15.
     timeout-minutes: 50
+    outputs:
+      title: ${{ steps.summary.outputs.title }}
+      duration: ${{ steps.summary.outputs.duration }}
+      failures: ${{ steps.summary.outputs.failures }}
     env:
       # Xcode is pinned exactly, on the macos-26 image (which lists Xcode_26.4.1.app and an iOS 26.4
       # simulator runtime with iPhone 17; https://github.com/actions/runner-images/blob/main/images/macos/macos-26-arm64-Readme.md).
@@ -52,15 +119,12 @@ jobs:
       SIMULATOR: "iPhone 17"
       SIMULATOR_OS: "26.4.1"
     steps:
+      - name: Note the start time
+        run: echo "JOB_STARTED=$(date +%s)" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: No real document data (MRZ guard)
-        run: bash scripts/private-content-scan.sh --mrz-only
-
-      # The SDK's own sources make no network calls and never log. The check lives in the main
-      # repository (it shares code with other scripts there), so CI fetches its scripts folder.
-      # The script's --root is the Kotlin tree; here it gets an empty folder, so only Sources/
-      # is scanned.
+      # The summary script lives in the main repository, at a fixed commit (see TESSERA_SCRIPTS_REF).
       - name: Fetch the main repository's scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,12 +134,8 @@ jobs:
           sparse-checkout: scripts
           persist-credentials: false
 
-      - name: No network or logging calls in Sources
-        run: |
-          mkdir -p "$RUNNER_TEMP/no-kotlin"
-          python3 -I .tessera-main/scripts/check-no-network-or-logging.py --root "$RUNNER_TEMP/no-kotlin" --swift .
-
       - name: Select Xcode ${{ env.XCODE_VERSION }}
+        id: select-xcode
         run: |
           XC="/Applications/Xcode_${XCODE_VERSION}.app"
           if [ ! -d "$XC" ]; then
@@ -86,6 +146,7 @@ jobs:
           xcodebuild -version
 
       - name: Check the iOS simulator exists
+        id: ios-simulator
         run: |
           # The image ships the iOS 26.4.1 runtime (OS=26.4.1, not 26.4) with iPhone 17 for this Xcode; fail loudly if it does not
           # (no runtime download, no other device).
@@ -93,8 +154,9 @@ jobs:
           xcrun simctl list devices available "iOS ${SIMULATOR_OS%.*}" | grep -F "${SIMULATOR} ("
 
       # TES-422: build against a framework from a main-repository commit when TESSERA_FRAMEWORK_REF is set.
-      # These steps come after the scans above, so the fetched tree is never scanned as this repository.
+      # These steps run after the repository scans (repo-rules job), so the fetched tree is never scanned as this repository.
       - name: A release pin keeps no framework commit
+        id: release-pin-keeps-no-framework-commit
         if: startsWith(github.head_ref, 'release/') && env.TESSERA_FRAMEWORK_REF != ''
         run: |
           echo "::error::TESSERA_FRAMEWORK_REF is set on a release pin pull request. Empty it, so this check proves the released framework."
@@ -140,6 +202,7 @@ jobs:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
       - name: Build the framework from the main repository
+        id: build-framework
         if: env.TESSERA_FRAMEWORK_REF != ''
         working-directory: .tessera-framework
         run: |
@@ -151,9 +214,11 @@ jobs:
           echo "Built TesseraCore from lightine-io/tessera@${TESSERA_FRAMEWORK_REF}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Resolve package dependencies
+        id: resolve-packages
         run: xcodebuild -resolvePackageDependencies -scheme TesseraUI
 
       - name: Build (iOS Simulator)
+        id: build
         run: |
           xcodebuild build \
             -scheme TesseraUI \
@@ -161,6 +226,7 @@ jobs:
             -skipPackagePluginValidation
 
       - name: Test (iOS Simulator)
+        id: test
         run: |
           xcodebuild test \
             -scheme Tessera-Package \
@@ -168,5 +234,39 @@ jobs:
             -skipPackagePluginValidation
 
       - name: Public-API guard (ADR-007 freeze)
+        id: public-api-guard
         run: |
           ./scripts/check-public-api.sh TesseraUI Tessera
+
+      - name: Write the job summary
+        id: summary
+        if: always()
+        env:
+          JOB_TITLE: Swift · builds, tests and API guard pass
+          JOB_STATUS: ${{ job.status }}
+          STEPS: ${{ toJSON(steps) }}
+          REPEAT: xcodebuild test -scheme Tessera-Package -destination 'platform=iOS Simulator,name=iPhone 17' && ./scripts/check-public-api.sh TesseraUI Tessera
+        run: python3 -I .tessera-main/scripts/ci/job-summary.py
+
+  # The one required check. It passes when every job it needs passed or was skipped, and writes the
+  # run overview. The title check is its own workflow (title.yml) and is required next to this one.
+  ready:
+    name: Ready to merge
+    if: always()
+    needs: [repo-rules, build-test-apiguard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch the main repository's scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: lightine-io/tessera
+          ref: ${{ env.TESSERA_SCRIPTS_REF }}
+          path: .tessera-main
+          sparse-checkout: scripts/ci
+          persist-credentials: false
+
+      - name: Decide from the needed jobs and write the overview
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 -I .tessera-main/scripts/ci/ready-to-merge.py
