@@ -32,8 +32,8 @@ let tesseraCoreBinary: Target = {
     }
     return .binaryTarget(
         name: "TesseraCore",
-        url: "https://github.com/lightine-io/tessera/releases/download/v1.1.0/TesseraCore.xcframework.zip",
-        checksum: "c2b599dea34e4e989c5bb796ee3bf8c67a767c9ac8c920c482fc6c31412e3ff0"
+        url: "https://github.com/lightine-io/tessera/releases/download/v1.2.0/TesseraCore.xcframework.zip",
+        checksum: "e1c480b74f3fc43d74cf235bb61c51ba0e7ed2f8e7b0fb5feba03c0a0faa140d"
     )
 }()
 
