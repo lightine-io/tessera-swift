@@ -149,7 +149,7 @@ extension View {
 // - the live camera, which has no title: a `.screenChanged` notification with no argument, so VoiceOver moves to
 //   the first element of the new screen.
 
-/// The root view's note that a screen with a title just arrived. The title of that screen takes it, once, and
+/// The root view's record that a screen with a title has arrived. The title of that screen takes it, once, and
 /// moves VoiceOver focus to itself. A title that appears later on the same screen finds nothing to take.
 @MainActor
 final class ScreenTitleFocusRequest {
