@@ -279,6 +279,7 @@ public enum MrzCameraReadFinish: @unchecked Sendable, CustomStringConvertible, C
         }
     }
 
+    /// The same text as `description`.
     public var debugDescription: String { description }
 }
 
