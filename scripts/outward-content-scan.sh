@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Copy of lightine-io/tessera scripts/outward-content-scan.sh. Change it there first, then copy it here.
+# Copy of lightine-io/tessera scripts/hooks/outward-content-scan.sh. Change it there first, then copy it here.
 # PreToolUse hook: block outward text that holds a private term.
 #
 # The push scan (private-content-scan.sh) sees only tracked files. Text published
@@ -8,9 +8,14 @@
 # reads the hook payload on stdin and scans:
 #   - Bash calls to a publishing `gh` command: the command text plus any file passed with
 #     --body-file, --notes-file, or -F;
-#   - mcp__youtrack__ write tools: every value in the tool input.
+#   - YouTrack write tools under any MCP server name (a local `youtrack` server or a
+#     connector such as `mcp__<uuid>__`): every value in the tool input. The tool list
+#     below must match the matcher in .claude/settings.json. An attachment sent in the call
+#     is decoded and read as text. Not covered: a larger file, which the tool call only names
+#     and a separate upload sends; and text inside a binary format (PDF, image, zip).
 # Terms come from the gitignored .claude/private-content-terms.local (the main checkout's
 # copy when running in a worktree). No terms file: nothing to scan, exit 0.
+# The same file serves lightine-io/tessera-swift (copy it there).
 #
 # Exit: 0 clean or not applicable; 2 a term matched (the hook blocks; the term is not echoed).
 
@@ -26,7 +31,7 @@ fi
 
 payload=$(cat)
 parsed=$(printf '%s' "$payload" | python3 -I -c '
-import json, sys
+import base64, json, re, sys
 try:
     data = json.load(sys.stdin)
 except ValueError:
@@ -36,9 +41,14 @@ inp = data.get("tool_input", {}) or {}
 if tool == "Bash":
     print("bash")
     print(inp.get("command", ""))
-elif tool.startswith("mcp__youtrack__"):
+elif re.fullmatch(r"mcp__.+__(create_issue|create_draft_issue|update_draft_issue|publish_draft_issue|update_issue|add_issue_comment|add_attachment|change_issue_assignee|link_issues|log_work|update_work_item|manage_issue_tags|create_article|update_article)", tool):
     print("youtrack")
     print(json.dumps(inp, ensure_ascii=False))
+    if tool.endswith("__add_attachment"):
+        try:
+            print(base64.b64decode(inp.get("content") or "").decode("utf-8", "ignore").replace("\0", ""))
+        except (TypeError, ValueError):
+            pass
 ' 2>/dev/null || true)
 [ -n "$parsed" ] || exit 0
 # No `printf | head` or `printf | grep -q` here: they stop reading early, long text then kills the

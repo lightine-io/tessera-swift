@@ -12,7 +12,7 @@ Principles, process, and documentation rules live in the main repository's `CLAU
   check this server-side, as in the main repository. Dependabot alerts and security
   updates, and private vulnerability reporting, are on too.
 - No private content (private terms; organization names, standards bodies ICAO and
-  ISO/IEC excepted) in commits or `gh` text: local hooks only (`.claude/settings.json`),
+  ISO/IEC excepted) in commits, `gh` text, or YouTrack writes: local hooks only (`.claude/settings.json`),
   with the terms in the gitignored `.claude/private-content-terms.local` (copy the main
   repository's file).
 - No real document data: synthetic or the ICAO specimen only. CI runs the MRZ guard on
